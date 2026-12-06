@@ -1,11 +1,11 @@
-# Сборка и выпуск Sport-App на Mac клиента
+# Сборка и выпуск Athletic System на Mac клиента
 
-Sport-App публикуется из Apple Developer Team клиента. Next.js создаёт статический `out/`, который Capacitor 8 упаковывает в iOS-приложение с WKWebView. На Windows можно подготовить исходники, проверить веб-экспорт и заполнить карточку App Store Connect. Xcode, Simulator, подпись, архив и проверка WKWebView выполняются на Mac. Готовую сборку TestFlight проверяют на физическом iPhone.
+Athletic System публикуется из Apple Developer Team клиента. Next.js создаёт статический `out/`, который Capacitor 8 упаковывает в iOS-приложение с WKWebView. На Windows можно подготовить исходники, проверить веб-экспорт и заполнить карточку App Store Connect. Xcode, Simulator, подпись, архив и проверка WKWebView выполняются на Mac. Готовую сборку TestFlight проверяют на физическом iPhone.
 
 ## 1. Доступ и окружение
 
-- У исполнителя есть доступ на чтение к GitHub-репозиторию Sport-App и необходимые роли в Apple Developer и App Store Connect. Account Holder клиента подтверждает App ID, команду, права на контент и условия распространения. В `capacitor.config.ts` сейчас указан `com.susik.sportapp`. Сверьте его с Bundle ID, выбранным клиентом, до создания записи приложения и первой загрузки. [Роли Apple](https://developer.apple.com/help/app-store-connect/reference/account-management/role-permissions) · [Новая запись App Store Connect](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
-- Установите стабильный Xcode на совместимой macOS. По требованиям Apple на **6 декабря 2026 года** для загрузки нужны Xcode 26 или новее и iOS SDK 26 или новее. Apple допускает deployment target от iOS 13, а Capacitor 8 задаёт для Sport-App более высокий минимум iOS 15. Сверьте требования перед загрузкой и добавьте нужный Simulator runtime. [Требования Apple](https://developer.apple.com/support/upcoming-requirements/) · [Совместимость Xcode](https://developer.apple.com/xcode/system-requirements) · [Capacitor 8 iOS](https://capacitorjs.com/docs/v8/ios)
+- У исполнителя есть доступ на чтение к GitHub-репозиторию `sport-app` и необходимые роли в Apple Developer и App Store Connect. Account Holder клиента подтверждает App ID, команду, права на контент и условия распространения. В `capacitor.config.ts` сейчас указан `com.susik.sportapp`. Сверьте его с Bundle ID, выбранным клиентом, до создания записи приложения и первой загрузки. [Роли Apple](https://developer.apple.com/help/app-store-connect/reference/account-management/role-permissions) · [Новая запись App Store Connect](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
+- Установите стабильный Xcode на совместимой macOS. По требованиям Apple на **6 декабря 2026 года** для загрузки нужны Xcode 26 или новее и iOS SDK 26 или новее. Apple допускает deployment target от iOS 13, а Capacitor 8 задаёт для Athletic System более высокий минимум iOS 15. Сверьте требования перед загрузкой и добавьте нужный Simulator runtime. [Требования Apple](https://developer.apple.com/support/upcoming-requirements/) · [Совместимость Xcode](https://developer.apple.com/xcode/system-requirements) · [Capacitor 8 iOS](https://capacitorjs.com/docs/v8/ios)
 - В качестве исходного окружения используйте Node.js **22.23.2** и npm **12.0.2**, проверенные для текущего lockfile на Windows. Для повторной сборки используйте версии из записи конкретного релиза. При нескольких Xcode задайте `DEVELOPER_DIR` для текущей оболочки, например `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. [Node.js](https://nodejs.org/en/download) · [Capacitor Environment Setup](https://capacitorjs.com/docs/v8/getting-started/environment-setup)
 
 ```sh
@@ -34,7 +34,7 @@ git status --short
 | Параметр | Значение в репозитории |
 | --- | --- |
 | Проект и общая схема | `ios/App/App.xcodeproj`, `App` |
-| Bundle ID и имя | `com.susik.sportapp`, `Sport App` |
+| Bundle ID и имя | `com.susik.sportapp`, `Athletic System` |
 | Начальные Version и Build | `1.0.0` и `1`. Сверьте с записью клиента и последним загруженным build |
 | Устройства и ориентации | Нативный target iPhone (`TARGETED_DEVICE_FAMILY=1`), iOS 15.0+, portrait и обе landscape |
 | Capacitor и SPM | `cli`, `core` и `ios` версии 8.6.3. Локальный `CapApp-SPM` закрепляет `capacitor-swift-pm` на точной версии 8.6.3 |
@@ -58,6 +58,8 @@ npm audit
 npm run build
 npm exec -- tsc --noEmit --incremental false
 test -s out/index.html
+test -s out/privacy-policy.html
+test -s out/terms.html
 test -s out/youtube-player.html
 plutil -lint -- ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy ios/App/App.xcodeproj/project.pbxproj
 npm exec -- cap sync ios
@@ -74,7 +76,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App \
 npm exec -- cap open ios
 ```
 
-В Xcode выберите `App` → General. Сверьте Supported Destinations, Deployment Target, Version, Build, App Icon `AppIcon` и Launch Screen `LaunchScreen`. В Build Phases проверьте Swift-мост в Compile Sources и Privacy Manifest в Copy Bundle Resources. App Icon использует утверждённый знак, его [векторный исходник](../native/ios/AppIcon.svg) хранится рядом с мостом. Launch Screen использует фон и линию заголовка первого экрана, без имитации кнопок. [Apple App Icon](https://developer.apple.com/documentation/Xcode/configuring-your-app-icon) · [Apple Launch Screen](https://developer.apple.com/documentation/Xcode/specifying-your-apps-launch-screen)
+В Xcode выберите `App` → General. Сверьте Supported Destinations, Deployment Target, Version, Build, App Icon `AppIcon` и Launch Screen `LaunchScreen`. В Build Phases проверьте Swift-мост в Compile Sources и Privacy Manifest в Copy Bundle Resources. App Icon использует утверждённый знак, его [векторный исходник](../native/ios/AppIcon.svg) хранится рядом с мостом. Launch Screen показывает название Athletic System на фоне с линией заголовка первого экрана. [Apple App Icon](https://developer.apple.com/documentation/Xcode/configuring-your-app-icon) · [Apple Launch Screen](https://developer.apple.com/documentation/Xcode/specifying-your-apps-launch-screen)
 
 Запустите Debug в симуляторе для холодного старта и навигации. Браузерная приёмка Vercel, включая открытый вопрос авторизации YouTube, проводится отдельно. [Проверка Vercel](release-audit.md#приёмка-после-деплоя) · [Capacitor Sync](https://capacitorjs.com/docs/v8/cli/commands/sync)
 
@@ -104,7 +106,8 @@ codesign --verify --strict "$app"
 
 После обработки сборки ответьте на применимые вопросы об экспортном соответствии. Добавьте build во внутреннюю группу TestFlight. Для внешней группы учитывайте Beta App Review. Установите сборку на реальный iPhone и запишите SHA, build number, модель, iOS и результаты. [TestFlight](https://developer.apple.com/testflight/) · [Export Compliance](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)
 
-- [ ] Иконка на Home Screen и в TestFlight. После завершения процесса холодный запуск на светлой и тёмной системной теме без белой вспышки. Проверьте онлайн и в авиарежиме.
+- [ ] Иконка и название Athletic System на Home Screen и в TestFlight. После завершения процесса холодный запуск на светлой и тёмной системной теме без белой вспышки. Проверьте онлайн и в авиарежиме.
+- [ ] На чистой установке в авиарежиме откройте оба юридических документа, переключите RU/EN и примите условия. После перезапуска экран принятия больше не появляется для той же версии. Проверьте постоянные ссылки на документы внизу экрана и обновление поверх сборки со старой версией условий и сохранённой тренировкой.
 - [ ] Табы, восстановление приложения и возврат из карточки упражнения к прежнему подходу. В Debug дополнительно откройте и перезагрузите `/workouts/wrestlers` и `/exercises/ex-001` на локальном origin через Safari Web Inspector. Убедитесь, что вложенные HTML соответствуют маршрутам.
 - [ ] Каталоги и конструктор в RU и EN. Запуск готовой и своей тренировки, переходы между подходами и завершение.
 - [ ] Возобновление после сворачивания, закрытия процесса и установки следующего build поверх предыдущего с сохранённой тренировкой.
@@ -116,7 +119,7 @@ codesign --verify --strict "$app"
 
 ### Приёмка YouTube 153 на iPhone
 
-- [ ] На Wi‑Fi и мобильной сети откройте видео из карточки упражнения и из готовой тренировки. Нажмите «Смотреть видео», затем Play внутри плеера. Дождитесь воспроизведения, откройте полноэкранный режим и вернитесь к карточке и тренировке. Проверьте, что отдельная копия интерфейса Sport-App внутри плеера отсутствует.
+- [ ] На Wi‑Fi и мобильной сети откройте видео из карточки упражнения и из готовой тренировки. Нажмите «Смотреть видео», затем Play внутри плеера. Дождитесь воспроизведения, откройте полноэкранный режим и вернитесь к карточке и тренировке. Проверьте, что отдельная копия интерфейса Athletic System внутри плеера отсутствует.
 - [ ] В Safari Develop → iPhone выберите WKWebView плеера Debug-сборки на iOS 16.4+. В Network проверьте начальный запрос `https://www.youtube-nocookie.com/embed/…`. Ожидается HTTP `Referer: https://<фактический-bundle-id>/` и player-параметр `origin=https://<фактический-bundle-id>`. Swift берёт Bundle ID из установленной сборки и передаёт его как HTTPS `baseURL` локального HTML. Страница плеера использует `strict-origin-when-cross-origin`. [YouTube API Client Identity](https://developers.google.com/youtube/terms/required-minimum-functionality)
 - [ ] Включите авиарежим и повторите запуск видео из обеих карточек. Проверьте сообщение, «Повторить загрузку» после возврата сети и «Открыть в YouTube». Все текстовые инструкции, каталог и активная тренировка должны оставаться доступны офлайн. Для старого сохранения установите тестовый build поверх предшествующего с тем же Bundle ID и origin Capacitor.
 - [ ] Повторите онлайн-проверку в подписанном TestFlight build без Web Inspector. Зафиксируйте build number, iOS, модель, ролики и результат. Ошибка 153 считается проверенной после воспроизведения на устройстве. При повторении запишите наличие заголовка и код из Debug-лога Xcode. [YouTube IFrame API errors](https://developers.google.com/youtube/iframe_api_reference#onError)
@@ -126,7 +129,7 @@ codesign --verify --strict "$app"
 
 - Подготовьте название, subtitle, описание, ключевые слова, категорию, copyright, возрастной рейтинг, территории, цену и рабочий Support URL. Включите согласованные локализации. Для платной загрузки или продаж цифрового контента отдельно проверьте договоры и требования к платежам. Для выбранных территорий заполните применимые сведения, включая статус trader в App Store Connect. [Метаданные](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) · [Apple DSA](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements)
 - Согласуйте иконку и возьмите скриншоты из финального интерфейса. Покажите конструктор, ход тренировки и возобновление. Например, для большой модели iPhone Apple принимает портретный скриншот 1320 × 2868 px. Сверьте требуемые слоты для выбранных устройств с актуальной таблицей. [Apple App Icons](https://developer.apple.com/design/human-interface-guidelines/app-icons) · [Размеры скриншотов](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
-- Согласуйте, опубликуйте и добавьте политику в карточку магазина и по доступной ссылке внутри приложения. Сверьте `PrivacyInfo.xcprivacy`, манифесты SDK, отчёт Xcode, фактический сетевой трафик плеера и ответы App Privacy. Закройте недостающие доказательства прав и проверьте ответы о шифровании. [Проект политики и рабочие ответы App Privacy](app-privacy.md) · [Права на контент](release-audit.md#контент-и-права) · [Apple App Privacy](https://developer.apple.com/app-store/app-privacy-details/)
+- Утвердите и опубликуйте политику по общедоступному HTTPS-адресу `/privacy-policy`. Добавьте адрес в App Store Connect и проверьте локальную копию политики из приложения. Сверьте `PrivacyInfo.xcprivacy`, манифесты SDK, отчёт Xcode, фактический сетевой трафик плеера и ответы App Privacy. Закройте недостающие доказательства прав и проверьте ответы о шифровании. [Проект политики и рабочие ответы App Privacy](app-privacy.md) · [Права на контент](release-audit.md#контент-и-права) · [Apple App Privacy](https://developer.apple.com/app-store/app-privacy-details/)
 - Для 4.2 укажите в Review Notes, как собрать тренировку, отметить подход, закрыть и продолжить её без сети. Выберите проверенный build, добавьте его к submission и отправьте на App Review через роль клиента с нужными правами. Для первого выпуска согласуйте ручной выпуск после одобрения. [Черновик Review Notes](release-audit.md#черновик-review-notes) · [App Review 4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality) · [Submit an App](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)
 
 ## 6. Воспроизводимость обновлений

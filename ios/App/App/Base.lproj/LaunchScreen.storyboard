@@ -16,6 +16,11 @@
                         <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Athletic System" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="V2q-Fv-xX0">
+                                <rect key="frame" x="64" y="43" width="136" height="22"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="18"/>
+                                <color key="textColor" red="0.9607843137" green="0.9607843137" blue="0.9686274510" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            </label>
                             <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="bch-F0-kAP">
                                 <rect key="frame" x="0.0" y="88" width="375" height="1"/>
                                 <color key="backgroundColor" red="0.2" green="0.2" blue="0.2196078431" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -27,6 +32,9 @@
                         <viewLayoutGuide key="safeArea" id="Vso-wV-mVZ"/>
                         <color key="backgroundColor" red="0.0627450980" green="0.0627450980" blue="0.0705882353" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
+                            <constraint firstItem="V2q-Fv-xX0" firstAttribute="leading" secondItem="Vso-wV-mVZ" secondAttribute="leading" constant="64" id="K7j-Dz-eY1"/>
+                            <constraint firstItem="V2q-Fv-xX0" firstAttribute="centerY" secondItem="Vso-wV-mVZ" secondAttribute="top" constant="34" id="L4k-Jr-eX2"/>
+                            <constraint firstItem="Vso-wV-mVZ" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="V2q-Fv-xX0" secondAttribute="trailing" constant="18" id="M6n-Gs-zT3"/>
                             <constraint firstItem="bch-F0-kAP" firstAttribute="top" secondItem="Vso-wV-mVZ" secondAttribute="top" constant="68" id="jdj-rx-vBu"/>
                             <constraint firstItem="bch-F0-kAP" firstAttribute="leading" secondItem="snD-IY-ifK" secondAttribute="leading" id="fl8-7Y-hVN"/>
                             <constraint firstAttribute="trailing" secondItem="bch-F0-kAP" secondAttribute="trailing" id="ew5-dv-mJ8"/>

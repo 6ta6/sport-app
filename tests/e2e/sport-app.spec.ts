@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
 import exercises from '../../data/exercises.json';
+import { TERMS_STORAGE_KEY, TERMS_VERSION } from '../../lib/legal-acceptance';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(({ key, version }) => {
+    localStorage.setItem(key, version);
+  }, { key: TERMS_STORAGE_KEY, version: TERMS_VERSION });
+});
 
 test('opens exported routes directly with one safe-area viewport and a real 404', async ({ page }) => {
   for (const [path, heading] of [
@@ -59,11 +66,16 @@ test('caps the builder goal and starts the generated session with external netwo
 });
 
 test('persists EN and RU across navigation and updates the document language', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/exercises');
+  const wordmark = page.locator('header .fitness-wordmark');
+  await expect(page).toHaveTitle('Athletic System');
+  await expect(wordmark).toHaveText('Athletic System');
   await expect(page.getByRole('heading', { name: 'Библиотека упражнений' })).toBeVisible();
   await page.getByRole('button', { name: 'Переключить язык на английский' }).click();
   await expect(page.getByRole('heading', { name: 'Exercise Library' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(wordmark).toHaveText('Athletic System');
   await page.getByRole('link', { name: 'Builder', exact: true }).click();
   await expect(page).toHaveURL(/\/builder$/);
   await page.reload();
@@ -79,7 +91,7 @@ test('embeds YouTube directly when the former player route returns the app 404',
   await page.setViewportSize({ width: 320, height: 568 });
   await page.route(/\/youtube-player(?:\.html)?(?:\?|$)/, (route) => {
     localPlayerRequests++;
-    return route.fulfill({ status: 404, contentType: 'text/html', body: '<nav>Sport App</nav><h1>404</h1>' });
+    return route.fulfill({ status: 404, contentType: 'text/html', body: '<nav>Athletic System</nav><h1>404</h1>' });
   });
   await page.route('https://www.youtube.com/iframe_api', route => {
     return route.fulfill({

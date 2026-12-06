@@ -1,6 +1,6 @@
-# Локальный Codex для Sport-App
+# Локальный Codex для Athletic System
 
-Codex обнаруживает Skills из `.agents/skills/` при запуске в репозитории. Используйте отдельный профиль Sport-App для локальной конфигурации, пользовательских MCP, плагинов, авторизации и истории CLI. Профиль хранится в исключённом из Git `.codex-local/`. Системные и управляемые окружением Skills по-прежнему подчиняются правилам самого Codex. [Codex Skills](https://learn.chatgpt.com/docs/build-skills) · [Codex Configuration](https://learn.chatgpt.com/docs/config-file/config-advanced)
+Codex обнаруживает Skills из `.agents/skills/` при запуске в репозитории. Используйте отдельный профиль Athletic System для локальной конфигурации, пользовательских MCP, плагинов, авторизации и истории CLI. Профиль хранится в исключённом из Git `.codex-local/`. Системные и управляемые окружением Skills по-прежнему подчиняются правилам самого Codex. [Codex Skills](https://learn.chatgpt.com/docs/build-skills) · [Codex Configuration](https://learn.chatgpt.com/docs/config-file/config-advanced)
 
 ## Запуск
 
@@ -20,5 +20,5 @@ mkdir -p .codex-local && CODEX_HOME="$PWD/.codex-local" codex --no-daemon -C "$P
 
 ## Источники Skills
 
-- `vercel-react-best-practices` и `web-design-guidelines` поставляются полными каталогами из Vercel `agent-skills` на [ревизии `5a37a6329fbad3666c3207392a6a7c0110e92efb`](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb). Первый каталог называется `react-best-practices` у Vercel и `vercel-react-best-practices` в Sport-App, в соответствии с полем `name`. Ревизию и содержимое обновляйте вместе в отдельном изменении.
+- `vercel-react-best-practices` и `web-design-guidelines` поставляются полными каталогами из Vercel `agent-skills` на [ревизии `5a37a6329fbad3666c3207392a6a7c0110e92efb`](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb). Первый каталог называется `react-best-practices` у Vercel и `vercel-react-best-practices` в Athletic System, в соответствии с полем `name`. Ревизию и содержимое обновляйте вместе в отдельном изменении.
 - Семь Skills `sport-app-*` принадлежат этому репозиторию. Правила общие для всех участников в `AGENTS.md`, предметные процедуры — в соответствующем `SKILL.md`.

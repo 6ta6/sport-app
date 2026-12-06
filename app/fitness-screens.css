@@ -9,6 +9,52 @@ html {
   padding-block-start: 1.5rem;
 }
 
+.fitness-shell__content--no-tabs {
+  padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.fitness-legal__body,
+.fitness-legal__section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fitness-legal__section h2 {
+  font-weight: 740;
+}
+
+.fitness-legal__disclosure {
+  padding-block: 0;
+}
+
+.fitness-legal__disclosure > summary {
+  align-content: center;
+  min-block-size: var(--fitness-tap);
+  padding-block: 0.5rem;
+  cursor: pointer;
+  color: var(--fitness-text);
+  font-weight: 680;
+}
+
+.fitness-legal__disclosure > summary:focus-visible,
+.fitness-legal__footer a:focus-visible {
+  outline: 2px solid var(--fitness-accent);
+  outline-offset: 2px;
+}
+
+.fitness-legal__disclosure[open] > .fitness-legal__body {
+  padding-block-end: 1rem;
+}
+
+.fitness-legal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.5rem;
+  margin-block-start: 1.25rem;
+  border-block-start: 1px solid var(--fitness-line);
+}
+
 .fitness-screen--centered {
   align-content: center;
   --fitness-screen-offset: calc(6.5rem + var(--fitness-nav-height) +

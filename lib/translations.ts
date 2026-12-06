@@ -24,7 +24,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'home.training': 'Тренировка',
     'home.trainingDesc': 'Продолжить активную тренировку',
 
-    'app.title': 'Sport App',
+    'app.title': 'Athletic System',
     'app.skip': 'К содержимому',
     'back': 'Назад',
 
@@ -151,7 +151,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'home.training': 'Training',
     'home.trainingDesc': 'Continue your active workout',
 
-    'app.title': 'Sport App',
+    'app.title': 'Athletic System',
     'app.skip': 'Skip to content',
     'back': 'Back',
 

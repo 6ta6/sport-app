@@ -6,7 +6,7 @@ import './fitness-screens.css';
 import AppShell from '@/components/AppShell';
 import { LanguageProvider } from '@/lib/LanguageContext';
 
-export const metadata: Metadata = { title: 'Sport App' };
+export const metadata: Metadata = { title: 'Athletic System' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
