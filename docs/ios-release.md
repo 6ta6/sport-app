@@ -19,64 +19,64 @@ xcrun simctl list devices
 
 ## 2. Checkout из GitHub
 
-Укажите предоставленный клиентом URL репозитория и согласованный Git-тег, SHA или ветку. Используйте доступ GitHub, выданный клиентом.
+Используйте утверждённый коммит, в котором уже есть `ios/App/App.xcodeproj`. URL ниже соответствует текущему репозиторию. Если клиент переносит проект, подставьте его репозиторий. Для повторной сборки используйте SHA из карточки релиза.
 
 ```sh
-git clone '<URL репозитория Sport-App>' sport-app
+git clone https://github.com/6ta6/sport-app.git sport-app
 cd sport-app
-git switch --detach '<утверждённый тег, SHA или origin/ветка>'
+git switch --detach '<утверждённый SHA или тег>'
 git rev-parse HEAD
 git status --short
-npm ci
 ```
 
-### Однократная подготовка iOS target
+### Параметры нативного проекта
 
-`@capacitor/ios` задан в lockfile. На Mac от согласованной ревизии создайте рабочую ветку и добавьте платформу, если `ios/` ещё отсутствует. При существующем Xcode-проекте перейдите к повторной сборке и подключите мост из следующего раздела.
+| Параметр | Значение в репозитории |
+| --- | --- |
+| Проект и общая схема | `ios/App/App.xcodeproj`, `App` |
+| Bundle ID и имя | `com.susik.sportapp`, `Sport App` |
+| Начальные Version и Build | `1.0.0` и `1`. Сверьте с записью клиента и последним загруженным build |
+| Устройства и ориентации | Нативный target iPhone (`TARGETED_DEVICE_FAMILY=1`), iOS 15.0+, portrait и обе landscape |
+| Capacitor и SPM | `cli`, `core` и `ios` версии 8.6.3. Локальный `CapApp-SPM` закрепляет `capacitor-swift-pm` на точной версии 8.6.3 |
+| Ресурсы target | Непрозрачный RGB PNG `AppIcon` 1024 × 1024, `LaunchScreen.storyboard` на фоне `#101012`, `PrivacyInfo.xcprivacy` |
 
-```sh
-git switch -c ios/bootstrap
-npm run build
-npx cap add ios
-npx cap sync ios
-npx cap open ios
-```
+Нативный проект модифицирован на основе SPM-шаблона Capacitor 8.6.3 с сохранённой [лицензией](../ios/LICENSE-Capacitor). Проект уже добавлен. Команда `npx cap sync ios` обновляет веб-ресурсы и конфигурацию. `ios/App/App/public`, конфиг синхронизации, DerivedData, пользовательские данные Xcode и ключи остаются локальными. Сохраните созданный Xcode `Package.resolved` вместе с проектом после проверки на Mac. На следующих сборках используйте эту ревизию зависимостей. [Capacitor SPM](https://capacitorjs.com/docs/v8/ios/spm)
 
-В Xcode проверьте target и схему `App`, deployment target, устройство iPhone и ориентации. Сохраните App ID, нативные настройки, схему, нативные исходники, ассеты, манифесты и разрешённые SPM зависимости в Git. Отслеживайте `package.json`, `package-lock.json` и `Package.resolved`, если он создан в используемом проекте. Выходной `out/`, сгенерированный снимок веб-ассетов Capacitor и локальные файлы подписи восстанавливаются при сборке. Перед внесением `ios/` в Git проверьте сгенерированные правила исключения. Capacitor 8 по умолчанию использует Swift Package Manager. [Capacitor iOS](https://capacitorjs.com/docs/v8/ios) · [Capacitor Environment Setup](https://capacitorjs.com/docs/v8/getting-started/environment-setup)
+Проверены контрольные суммы опубликованных XCFramework Capacitor и Cordova, срезы устройства arm64 и симулятора arm64/x86_64, а также наличие их манифестов. Нативный target рассчитан на iPhone. Доступность приложения в режиме совместимости на других устройствах сверьте по архиву и настройкам App Store Connect. [SPM 8.6.3](https://github.com/ionic-team/capacitor-swift-pm/releases/tag/8.6.3) · [Настройки распространения Apple](https://developer.apple.com/documentation/Xcode/preparing-your-app-for-distribution)
 
-### Подключение моста для YouTube и маршрутов
+В `SceneDelegate` корневой контроллер — `SportAppBridgeViewController`. Swift-файл из `native/ios/` входит в Compile Sources target `App`. Контроллер регистрирует `SportAppYouTube` и разрешает локальные маршруты статического экспорта. Нативный плеер загружает собственный упакованный `youtube-player.html`. ID для идентификации YouTube получается из фактического Bundle ID. При обновлении существующей сборки сохраните Bundle ID, scheme и hostname хранилища Capacitor. В Release оставьте `webDir: 'out'` и локальную загрузку без `server.url`. [Исходник моста](../native/ios/SportAppBridgeViewController.swift) · [Capacitor iOS Plugins](https://capacitorjs.com/docs/v8/plugins/ios)
 
-1. Добавьте [SportAppBridgeViewController.swift](../native/ios/SportAppBridgeViewController.swift) в Xcode target `App`. В диалоге добавления файлов укажите исходник из репозитория и target membership `App`. Используйте ссылку на исходник в проекте, чтобы последующие checkout получали его изменения.
-2. В `Main.storyboard` выберите контроллер Capacitor и в Identity Inspector задайте Custom Class `SportAppBridgeViewController` и **Inherit Module From Target**. Если проект клиента создаёт контроллер программно, используйте этот класс вместо `CAPBridgeViewController` в точке создания. Мост регистрирует `SportAppYouTube` и сопоставляет локальные URL с экспортированными HTML.
-3. Сохраните прежний origin оболочки Capacitor, включая hostname и scheme, чтобы она видела сохранённый прогресс. Для релиза используйте локальный `out/` без `server.url`. Соберите Debug для Safari Web Inspector и Release для проверки TestFlight. [Capacitor iOS Plugins](https://capacitorjs.com/docs/v8/plugins/ios) · [Capacitor Configuration](https://capacitorjs.com/docs/v8/config)
+### Синхронизация и сборка на Mac
 
-### Повторная сборка после появления `ios/` в GitHub
-
-Собирайте из одного чистого checkout. Доведите каждый этап проверки до успешного выхода перед архивированием.
+Выполняйте команды из корня одного checkout. Если Xcode ещё не подготовлен, откройте его и установите iOS platform support и нужный Simulator runtime. При нескольких Xcode назначьте `DEVELOPER_DIR` только в текущем терминале.
 
 ```sh
 npm ci
 npm run lint -- --max-warnings 0
-npm exec -- tsc --noEmit --incremental false
 npm run test:unit
 npm audit
 npm run build
+npm exec -- tsc --noEmit --incremental false
 test -s out/index.html
 test -s out/youtube-player.html
-npx cap sync ios
+plutil -lint -- ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy ios/App/App.xcodeproj/project.pbxproj
+npm exec -- cap sync ios
+cmp out/index.html ios/App/App/public/index.html
 cmp out/youtube-player.html ios/App/App/public/youtube-player.html
-npx cap open ios
-```
-
-Убедитесь, что приложение содержит свежий `out/` и release-конфигурация загружает локальные ресурсы. В браузере плеер открывает YouTube напрямую. Нативный Swift-мост использует упакованный `youtube-player.html` и HTTPS-идентификацию Bundle ID. Выполните веб- и нативную приёмку отдельно. [Проверка Vercel и результаты аудита](release-audit.md) · [Capacitor Sync](https://capacitorjs.com/docs/v8/cli/commands/sync)
-
-После подключения моста проверьте компиляцию на Mac без подписи для симулятора. В существующем проекте клиента укажите фактические путь и схему.
-
-```sh
+ios_build_dir="$PWD/build/ios"
+mkdir -p "$ios_build_dir"
+xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App \
+  -clonedSourcePackagesDirPath "$ios_build_dir/SourcePackages"
 xcodebuild -project ios/App/App.xcodeproj -scheme App \
   -configuration Debug -destination 'generic/platform=iOS Simulator' \
+  -clonedSourcePackagesDirPath "$ios_build_dir/SourcePackages" -derivedDataPath "$ios_build_dir/DerivedData" \
   CODE_SIGNING_ALLOWED=NO build
+npm exec -- cap open ios
 ```
+
+В Xcode выберите `App` → General. Сверьте Supported Destinations, Deployment Target, Version, Build, App Icon `AppIcon` и Launch Screen `LaunchScreen`. В Build Phases проверьте Swift-мост в Compile Sources и Privacy Manifest в Copy Bundle Resources. App Icon использует утверждённый знак, его [векторный исходник](../native/ios/AppIcon.svg) хранится рядом с мостом. Launch Screen использует фон и линию заголовка первого экрана, без имитации кнопок. [Apple App Icon](https://developer.apple.com/documentation/Xcode/configuring-your-app-icon) · [Apple Launch Screen](https://developer.apple.com/documentation/Xcode/specifying-your-apps-launch-screen)
+
+Запустите Debug в симуляторе для холодного старта и навигации. Браузерная приёмка Vercel, включая открытый вопрос авторизации YouTube, проводится отдельно. [Проверка Vercel](release-audit.md#приёмка-после-деплоя) · [Capacitor Sync](https://capacitorjs.com/docs/v8/cli/commands/sync)
 
 ## 3. Подпись и архив
 
@@ -84,11 +84,28 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App \
 2. Для прямого запуска на iPhone используйте development signing и зарегистрированное устройство. Для распространения через App Store нужен архив с подходящей подписью распространения. Если команда использует ручную подпись, выберите соответствующий Apple Distribution certificate с закрытым ключом и App Store provisioning profile для этого App ID и Team. Храните закрытые ключи, `.p12`, `.p8` и профили в защищённом хранилище клиента или CI. [Apple Distribution](https://developer.apple.com/documentation/xcode/preparing-your-app-for-distribution) · [App Store Provisioning Profile](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/)
 3. Установите маркетинговую версию и новый `CFBundleVersion` для очередной загрузки. Выберите схему `App` и generic/Any iOS Device, затем **Product → Archive**. Проверьте SDK, Bundle ID, конфигурацию Release, entitlements, AppIcon, Privacy Manifest и упакованные ресурсы. Сохраните архив и `dSYM` у команды клиента. В Organizer используйте валидацию и **Distribute App → App Store Connect** для загрузки сборки. [Apple Upload Builds](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/)
 
+Тот же архив можно подготовить в терминале после настройки Team и подписи в Xcode.
+
+```sh
+xcodebuild -project ios/App/App.xcodeproj -scheme App \
+  -configuration Release -destination 'generic/platform=iOS' \
+  -clonedSourcePackagesDirPath "$PWD/build/ios/SourcePackages" \
+  -archivePath "$PWD/build/ios/SportApp.xcarchive" archive
+app="$PWD/build/ios/SportApp.xcarchive/Products/Applications/App.app"
+test -s "$app/public/youtube-player.html"
+plutil -lint -- "$app/Info.plist" "$app/PrivacyInfo.xcprivacy"
+find "$app" -name PrivacyInfo.xcprivacy -print
+codesign --verify --strict "$app"
+```
+
+В Organizer выберите архив и **Generate Privacy Report**. Сверьте манифесты приложения и SDK и сетевой трафик встроенного YouTube с рабочими ответами App Privacy. [Материалы App Privacy](app-privacy.md) · [Privacy Report](https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests)
+
 ## 4. Приёмка в TestFlight
 
 После обработки сборки ответьте на применимые вопросы об экспортном соответствии. Добавьте build во внутреннюю группу TestFlight. Для внешней группы учитывайте Beta App Review. Установите сборку на реальный iPhone и запишите SHA, build number, модель, iOS и результаты. [TestFlight](https://developer.apple.com/testflight/) · [Export Compliance](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)
 
-- [ ] Холодный запуск онлайн и без сети. Табы, прямой вход или перезагрузка вложенного маршрута, возврат из карточки упражнения.
+- [ ] Иконка на Home Screen и в TestFlight. После завершения процесса холодный запуск на светлой и тёмной системной теме без белой вспышки. Проверьте онлайн и в авиарежиме.
+- [ ] Табы, восстановление приложения и возврат из карточки упражнения к прежнему подходу. В Debug дополнительно откройте и перезагрузите `/workouts/wrestlers` и `/exercises/ex-001` на локальном origin через Safari Web Inspector. Убедитесь, что вложенные HTML соответствуют маршрутам.
 - [ ] Каталоги и конструктор в RU и EN. Запуск готовой и своей тренировки, переходы между подходами и завершение.
 - [ ] Возобновление после сворачивания, закрытия процесса и установки следующего build поверх предыдущего с сохранённой тренировкой.
 - [ ] Воспроизведение YouTube, отказ сети или недоступный ролик, выход и возврат в тренировку. Основной сценарий доступен без видео.
@@ -103,6 +120,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App \
 - [ ] В Safari Develop → iPhone выберите WKWebView плеера Debug-сборки на iOS 16.4+. В Network проверьте начальный запрос `https://www.youtube-nocookie.com/embed/…`. Ожидается HTTP `Referer: https://<фактический-bundle-id>/` и player-параметр `origin=https://<фактический-bundle-id>`. Swift берёт Bundle ID из установленной сборки и передаёт его как HTTPS `baseURL` локального HTML. Страница плеера использует `strict-origin-when-cross-origin`. [YouTube API Client Identity](https://developers.google.com/youtube/terms/required-minimum-functionality)
 - [ ] Включите авиарежим и повторите запуск видео из обеих карточек. Проверьте сообщение, «Повторить загрузку» после возврата сети и «Открыть в YouTube». Все текстовые инструкции, каталог и активная тренировка должны оставаться доступны офлайн. Для старого сохранения установите тестовый build поверх предшествующего с тем же Bundle ID и origin Capacitor.
 - [ ] Повторите онлайн-проверку в подписанном TestFlight build без Web Inspector. Зафиксируйте build number, iOS, модель, ролики и результат. Ошибка 153 считается проверенной после воспроизведения на устройстве. При повторении запишите наличие заголовка и код из Debug-лога Xcode. [YouTube IFrame API errors](https://developers.google.com/youtube/iframe_api_reference#onError)
+- [ ] Если YouTube просит вход или возвращает 101/150, запишите код, состояние ответа Network и ID ролика. Проверьте переход по внешней ссылке. Авторизацию или запрет встроенного просмотра не обходите.
 
 ## 5. Карточка и отправка на App Review
 

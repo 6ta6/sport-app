@@ -49,7 +49,7 @@
 | 2.1, 2.3 App Completeness и метаданные | Нужен подписанный build с утверждёнными иконкой, скриншотами, возрастным рейтингом, Support URL и совпадающим функционалом. |
 | 5.1.1 и App Privacy | Подготовлен текст RU/EN и матрица данных. Открыты контакт издателя, публичный URL и доступная ссылка в приложении, трафик YouTube, ответы App Privacy, ATT и манифест архива. |
 | 5.2 Права на контент | Источники фотографий подтверждены. Документы по роликам остаются открыты. |
-| HIG и iOS | Пройдены веб-проверки статического экспорта. Safe Area, VoiceOver и YouTube 153 требуют реального iPhone. В Git есть Swift-мост и конфигурация Capacitor 8.6.3. Target, компиляция Swift, подпись, архив и TestFlight проверяются на Mac клиента. |
+| HIG и iOS | Пройдены веб-проверки статического экспорта. Проект Xcode включает Swift-мост и Capacitor 8.6.3 через SPM. Компиляция, подпись, архив и TestFlight проверяются на Mac клиента. Safe Area, VoiceOver и YouTube 153 требуют реального iPhone. |
 
 [Правила App Review](https://developer.apple.com/app-store/review/guidelines/) · [Политика и App Privacy](app-privacy.md) · [Инструкция Mac и чек-лист iPhone](ios-release.md#4-приёмка-в-testflight)
 
