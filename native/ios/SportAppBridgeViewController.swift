@@ -31,9 +31,11 @@ private struct SportAppRouter: Router {
 
 @objc(SportAppYouTubePlugin)
 final class SportAppYouTubePlugin: CAPPlugin, CAPBridgedPlugin {
-    let identifier = "SportAppYouTubePlugin"
-    let jsName = "SportAppYouTube"
-    let pluginMethods = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    let identifier: String = "SportAppYouTubePlugin"
+    let jsName: String = "SportAppYouTube"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)
+    ]
 
     @objc func open(_ call: CAPPluginCall) {
         guard
