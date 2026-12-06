@@ -1,7 +1,19 @@
-type PlayerOptions = { events: { onReady: () => void; onError: () => void } };
+type PlayerOptions = {
+  events: {
+    onReady: () => void;
+    onStateChange: () => void;
+    onAutoplayBlocked: () => void;
+    onError: (event: { data: number }) => void;
+  };
+};
 type Player = { destroy: () => void };
 type YouTubeApi = { Player: new (frame: HTMLIFrameElement, options: PlayerOptions) => Player };
 type YouTubeWindow = Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
+type IframeEvents = {
+  onAvailable: () => void;
+  onSlow: () => void;
+  onError: (error: { source: 'api' } | { source: 'player'; code?: number }) => void;
+};
 
 let apiRequest: Promise<YouTubeApi> | undefined;
 
@@ -46,15 +58,17 @@ function loadYouTubeApi() {
 export function mountYouTubeIframe(
   host: HTMLDivElement,
   video: { id: string; language: 'ru' | 'en'; title: string },
-  events: PlayerOptions['events'],
+  events: IframeEvents,
 ) {
+  let frame: HTMLIFrameElement | undefined;
   let player: Player | undefined;
   let disposed = false;
+  let failed = false;
   let timer: number | undefined;
 
-  function fail() {
+  function available() {
     window.clearTimeout(timer);
-    if (!disposed) events.onError();
+    if (!disposed && !failed) events.onAvailable();
   }
 
   void loadYouTubeApi().then((api) => {
@@ -66,28 +80,43 @@ export function mountYouTubeIframe(
       playsinline: '1',
       hl: video.language,
     });
-    const frame = document.createElement('iframe');
+    frame = document.createElement('iframe');
     frame.title = video.title;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
     frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(video.id) + '?' + options;
+    frame.addEventListener('load', available, { once: true });
     host.append(frame);
-    timer = window.setTimeout(fail, 15_000);
+    // The preview can be interactive before the Player API reports readiness.
+    // A slow response offers a retry while leaving the iframe available.
+    timer = window.setTimeout(events.onSlow, 15_000);
     player = new api.Player(frame, {
       events: {
-        onReady: () => {
+        onReady: available,
+        onStateChange: available,
+        onAutoplayBlocked: available,
+        onError: ({ data }) => {
+          if (disposed || failed) return;
+          failed = true;
           window.clearTimeout(timer);
-          if (!disposed) events.onReady();
+          console.warn('[Sport-App YouTube] Player error', data);
+          events.onError({ source: 'player', code: data });
         },
-        onError: fail,
       },
     });
-  }).catch(fail);
+  }).catch((error: unknown) => {
+    if (disposed) return;
+    failed = true;
+    window.clearTimeout(timer);
+    console.warn('[Sport-App YouTube] IFrame API initialization failed', error);
+    events.onError({ source: frame ? 'player' : 'api' });
+  });
 
   return () => {
     disposed = true;
     window.clearTimeout(timer);
+    frame?.removeEventListener('load', available);
     player?.destroy();
     host.replaceChildren();
   };

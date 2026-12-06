@@ -128,15 +128,45 @@ test('handles a YouTube player error and retries without reloading the API', asy
   await page.goto('/exercises/ex-001');
   await page.getByRole('button', { name: 'Смотреть видео' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Не удалось загрузить видео' })).toBeVisible();
-  await expect(page.locator('iframe')).toHaveCount(0);
+  const previousFrame = await page.locator('iframe').elementHandle();
+  await expect(page.locator('iframe')).toBeVisible();
   await expect(page.getByRole('link', { name: /Открыть в YouTube/ })).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/);
 
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
   await expect(page.locator('iframe')).toBeVisible();
   await expect(page.getByText('Загружаем видео…')).toHaveCount(0);
   await expect(page.getByText('Не удалось загрузить видео', { exact: false })).toHaveCount(0);
+  expect(await previousFrame?.evaluate((frame) => frame.isConnected)).toBe(false);
   expect(apiRequests).toBe(1);
 });
+
+for (const code of [101, 150]) {
+  test(`handles unavailable YouTube playback ${code} and keeps the external link`, async ({ page }) => {
+    await page.route('https://www.youtube.com/iframe_api', (route) =>
+      route.fulfill({
+        contentType: 'application/javascript',
+        body: `
+          window.YT = { Player: function(frame, options) {
+            frame.addEventListener("load", () => {
+              options.events.onReady();
+              options.events.onError({ data: ${code} });
+              options.events.onStateChange({ data: -1 });
+            });
+            this.destroy = () => frame.remove();
+          } };
+          window.onYouTubeIframeAPIReady();
+        `,
+      }));
+    await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<p>Playback unavailable</p>' }));
+    await page.goto('/exercises/ex-001');
+    await page.getByRole('button', { name: 'Смотреть видео' }).click();
+    const player = page.locator('.fitness-video');
+    await expect(player.getByRole('alert')).toContainText('Встроенное воспроизведение недоступно');
+    await expect(player.frameLocator('iframe').getByText('Playback unavailable')).toBeVisible();
+    await expect(player.getByRole('link', { name: /Открыть в YouTube/ })).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/);
+  });
+}
 
 test('downloads the YouTube API again after the first request fails', async ({ page }) => {
   let apiRequests = 0;
@@ -159,6 +189,78 @@ test('downloads the YouTube API again after the first request fails', async ({ p
   await expect(page.locator('iframe')).toBeVisible();
   await expect(page.getByRole('status')).toHaveCount(0);
   expect(apiRequests).toBe(2);
+});
+
+test('keeps the YouTube preview and playback controls without an API ready event', async ({ page }) => {
+  await page.clock.install();
+  await page.route('https://www.youtube.com/iframe_api', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `
+        window.YT = { Player: function(frame, options) {
+          window.playerEvents = options.events;
+          this.destroy = () => frame.remove();
+        } };
+        window.onYouTubeIframeAPIReady();
+      `,
+    }));
+  await page.route('https://www.youtube-nocookie.com/embed/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<button>Play video</button>' }));
+
+  await page.goto('/exercises/ex-001');
+  await page.getByRole('button', { name: 'Смотреть видео' }).click();
+  const frame = page.locator('iframe');
+  const preview = page.frameLocator('iframe').getByRole('button', { name: 'Play video' });
+  await expect(preview).toBeVisible();
+  const originalFrame = await frame.elementHandle();
+
+  await page.clock.fastForward(18_000);
+  await expect(preview).toBeVisible();
+  await expect(page.locator('.fitness-video').getByRole('status')).toHaveCount(0);
+  await expect(page.locator('.fitness-video').getByRole('alert')).toHaveCount(0);
+
+  for (const event of ['autoplay blocked', -1, 5, 3, 1, 2, 0] as const) {
+    await page.evaluate((event) => {
+      const { playerEvents } = window as Window & {
+        playerEvents?: { onAutoplayBlocked: () => void; onStateChange: (event: { data: number }) => void };
+      };
+      if (!playerEvents) throw new Error('YouTube player event handlers were not registered');
+      if (event === 'autoplay blocked') playerEvents.onAutoplayBlocked();
+      else playerEvents.onStateChange({ data: event });
+    }, event);
+    await page.clock.fastForward(18_000);
+    await expect(preview).toBeVisible();
+    await expect(page.locator('.fitness-video').getByRole('alert')).toHaveCount(0);
+  }
+  expect(await originalFrame?.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+test('offers a retry for a stalled frame and accepts its late preview without replacing it', async ({ page }) => {
+  await page.clock.install();
+  await page.route('https://www.youtube.com/iframe_api', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.YT = { Player: function() { this.destroy = () => {}; } }; window.onYouTubeIframeAPIReady();',
+    }));
+  let releaseFrame: () => void = () => {};
+  const delayedFrame = new Promise<void>((resolve) => { releaseFrame = resolve; });
+  await page.route('https://www.youtube-nocookie.com/embed/**', async (route) => {
+    await delayedFrame;
+    await route.fulfill({ contentType: 'text/html', body: '<button>Play video</button>' });
+  });
+  await page.goto('/exercises/ex-001');
+  await page.getByRole('button', { name: 'Смотреть видео' }).click();
+  const originalFrame = await page.locator('iframe').elementHandle();
+  try {
+    await page.clock.fastForward(18_000);
+    await expect(page.getByRole('button', { name: 'Повторить загрузку' })).toBeVisible();
+    await expect(page.locator('.fitness-video').getByRole('alert')).toHaveCount(0);
+  } finally {
+    releaseFrame();
+  }
+  await expect(page.frameLocator('iframe').getByRole('button', { name: 'Play video' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Повторить загрузку' })).toHaveCount(0);
+  expect(await originalFrame?.evaluate((element) => element.isConnected)).toBe(true);
 });
 
 test('keeps exercise instructions and workout controls available if YouTube is offline', async ({ page }) => {

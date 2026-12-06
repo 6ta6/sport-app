@@ -14,7 +14,7 @@ const nativePlayer = registerPlugin<{
   }): Promise<void>;
 }>('SportAppYouTube');
 
-type VideoState = 'idle' | 'loading' | 'ready' | 'failed';
+type VideoState = 'idle' | 'loading' | 'ready' | 'slow' | 'failed' | 'player-error' | 'embed-unavailable';
 
 export default function YouTubeVideo({ url, title }: { url: string; title: string }) {
   const id = youtubeVideoId(url);
@@ -25,21 +25,33 @@ export default function YouTubeVideo({ url, title }: { url: string; title: strin
 function Video({ id, title }: { id: string; title: string }) {
   const { language, t } = useLanguage();
   const [state, setState] = useState<VideoState>('idle');
+  const [attempt, setAttempt] = useState(0);
   const frameHost = useRef<HTMLDivElement>(null);
   const usesNativePlayer = Capacitor.getPlatform() === 'ios';
-  const showsFrame = (state === 'loading' || state === 'ready') && !usesNativePlayer;
+  const showsFrame = !usesNativePlayer && state !== 'idle' && state !== 'failed';
+  const hasError = state === 'failed' || state === 'player-error' || state === 'embed-unavailable';
 
   useEffect(() => {
     if (!showsFrame || !frameHost.current) return;
     return mountYouTubeIframe(frameHost.current, { id, language, title }, {
-      onReady: () => setState('ready'),
-      onError: () => setState('failed'),
+      onAvailable: () => setState('ready'),
+      onSlow: () => setState('slow'),
+      onError: (failure) => {
+        if (failure.source === 'api') {
+          setState('failed');
+        } else {
+          setState(failure.code === 101 || failure.code === 150 ? 'embed-unavailable' : 'player-error');
+        }
+      },
     });
-  }, [id, language, showsFrame, title]);
+  }, [attempt, id, language, showsFrame, title]);
 
   async function play() {
     setState('loading');
-    if (!usesNativePlayer) return;
+    if (!usesNativePlayer) {
+      setAttempt((previous) => previous + 1);
+      return;
+    }
     try {
       if (!Capacitor.isPluginAvailable('SportAppYouTube')) {
         setState('failed');
@@ -65,12 +77,14 @@ function Video({ id, title }: { id: string; title: string }) {
     <div className="fitness-video">
       {showsFrame && <div ref={frameHost} className="fitness-video__frame" />}
       {state === 'loading' && <p role="status" className="fitness-copy">{t('video.loading')}</p>}
-      {state === 'failed' && <p role="alert" className="fitness-copy">{t('video.error')}</p>}
+      {hasError && (
+        <p role="alert" className="fitness-copy">{t(state === 'embed-unavailable' ? 'video.embedUnavailable' : 'video.error')}</p>
+      )}
       <div className="fitness-video__actions">
-        {(state === 'idle' || state === 'failed') && (
+        {(state === 'idle' || state === 'slow' || hasError) && (
           <button type="button" onClick={play} className="fitness-button">
             <FitnessIcon name="play" />
-            {t(state === 'failed' ? 'video.retry' : 'video.play')}
+            {t(state === 'idle' ? 'video.play' : 'video.retry')}
           </button>
         )}
         <a

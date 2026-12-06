@@ -10,6 +10,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'video.play': 'Смотреть видео',
     'video.loading': 'Загружаем видео…',
     'video.error': 'Не удалось загрузить видео. Проверьте подключение и попробуйте ещё раз.',
+    'video.embedUnavailable': 'Встроенное воспроизведение недоступно. Попробуйте открыть видео в YouTube.',
     'video.retry': 'Повторить загрузку',
     'video.close': 'Закрыть',
 
@@ -136,6 +137,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'video.play': 'Play video',
     'video.loading': 'Loading video…',
     'video.error': 'Could not load the video. Check your connection and try again.',
+    'video.embedUnavailable': 'Embedded playback is unavailable. Try opening the video on YouTube.',
     'video.retry': 'Retry video',
     'video.close': 'Close',
 
