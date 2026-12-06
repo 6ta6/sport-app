@@ -74,14 +74,19 @@ test('persists EN and RU across navigation and updates the document language', a
   await expect(page.getByRole('heading', { name: 'Конструктор тренировки' })).toBeVisible();
 });
 
-test('handles YouTube error 153 and retries the embedded browser player with Referer', async ({ page, baseURL }) => {
-  let attempts = 0;
+test('embeds YouTube directly when the former player route returns the app 404', async ({ page, baseURL }) => {
+  let localPlayerRequests = 0;
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route(/\/youtube-player(?:\.html)?(?:\?|$)/, (route) => {
+    localPlayerRequests++;
+    return route.fulfill({ status: 404, contentType: 'text/html', body: '<nav>Sport App</nav><h1>404</h1>' });
+  });
   await page.route('https://www.youtube.com/iframe_api', route => {
-    const outcome = ++attempts === 1 ? 'options.events.onError({ data: 153 })' : 'options.events.onReady()';
     return route.fulfill({
       contentType: 'application/javascript',
       body: 'window.YT = { Player: function(frame, options) {' +
-        'frame.addEventListener("load", () => { ' + outcome + ' }); } }; window.onYouTubeIframeAPIReady();',
+        'frame.addEventListener("load", () => options.events.onReady()); this.destroy = () => frame.remove();' +
+        '} }; window.onYouTubeIframeAPIReady();',
     });
   });
   await page.route('https://www.youtube-nocookie.com/embed/**', route =>
@@ -90,19 +95,70 @@ test('handles YouTube error 153 and retries the embedded browser player with Ref
   await expect(page.locator('main p').first()).not.toBeEmpty();
   await expect(page.locator('iframe')).toHaveCount(0);
 
-  const request = page.waitForRequest('https://www.youtube-nocookie.com/embed/**');
-  await page.getByRole('button', { name: 'Смотреть видео' }).click();
-  const embed = await request;
+  const [embed] = await Promise.all([
+    page.waitForRequest('https://www.youtube-nocookie.com/embed/**'),
+    page.getByRole('button', { name: 'Смотреть видео' }).click(),
+  ]);
+  await expect(page.locator('iframe')).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\//);
   expect(new URL(embed.url()).searchParams.get('origin')).toBe(baseURL);
   expect(await embed.headerValue('referer')).toBe(baseURL + '/');
+  await expect(page.locator('iframe')).toHaveAttribute('allowfullscreen', '');
+  expect(await page.locator('iframe').evaluate((frame) => frame.clientWidth >= 200 && frame.clientHeight >= 200)).toBe(true);
+  await expect(page.locator('.fitness-video__frame')).toHaveCSS('overflow', 'hidden');
+  await expect(page.frameLocator('iframe').locator('iframe, nav, main, h1')).toHaveCount(0);
+  await expect(page.getByRole('navigation')).toHaveCount(1);
+  await expect(page.getByText('Загружаем видео…')).toHaveCount(0);
+  expect(localPlayerRequests).toBe(0);
+});
+
+test('handles a YouTube player error and retries without reloading the API', async ({ page }) => {
+  let apiRequests = 0;
+  await page.route('https://www.youtube.com/iframe_api', (route) => {
+    apiRequests++;
+    return route.fulfill({
+      contentType: 'application/javascript',
+      body: 'let attempts = 0; window.YT = { Player: function(frame, options) {' +
+        'const attempt = ++attempts; frame.addEventListener("load", () => attempt === 1' +
+        ' ? options.events.onError({ data: 153 }) : options.events.onReady()); this.destroy = () => frame.remove();' +
+        '} }; window.onYouTubeIframeAPIReady();',
+    });
+  });
+  await page.route('https://www.youtube-nocookie.com/embed/**', route =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Embedded video</title>' }));
+  await page.goto('/exercises/ex-001');
+  await page.getByRole('button', { name: 'Смотреть видео' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Не удалось загрузить видео' })).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Открыть в YouTube/ })).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=/);
 
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
-  await expect(page.frameLocator('iframe').locator('iframe')).toBeVisible();
+  await expect(page.locator('iframe')).toBeVisible();
   await expect(page.getByText('Загружаем видео…')).toHaveCount(0);
   await expect(page.getByText('Не удалось загрузить видео', { exact: false })).toHaveCount(0);
-  expect(attempts).toBe(2);
+  expect(apiRequests).toBe(1);
+});
+
+test('downloads the YouTube API again after the first request fails', async ({ page }) => {
+  let apiRequests = 0;
+  await page.route('https://www.youtube.com/iframe_api', (route) => {
+    if (++apiRequests === 1) return route.abort();
+    return route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.YT = { Player: function(frame, options) {' +
+        'frame.addEventListener("load", () => options.events.onReady()); this.destroy = () => frame.remove();' +
+        '} }; window.onYouTubeIframeAPIReady();',
+    });
+  });
+  await page.route('https://www.youtube-nocookie.com/embed/**', route =>
+    route.fulfill({ contentType: 'text/html', body: '<title>Embedded video</title>' }));
+  await page.goto('/exercises/ex-001');
+  expect(apiRequests).toBe(0);
+  await page.getByRole('button', { name: 'Смотреть видео' }).click();
+  await expect(page.locator('main').getByRole('alert')).toContainText('Не удалось загрузить видео');
+  await page.getByRole('button', { name: 'Повторить загрузку' }).click();
+  await expect(page.locator('iframe')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  expect(apiRequests).toBe(2);
 });
 
 test('keeps exercise instructions and workout controls available if YouTube is offline', async ({ page }) => {

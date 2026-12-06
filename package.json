@@ -31,5 +31,11 @@
   },
   "allowScripts": {
     "unrs-resolver@1.12.2": true
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.1.3",
+      "rimraf": "6.1.4"
+    }
   }
 }

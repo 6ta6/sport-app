@@ -4,7 +4,7 @@ import CategoryHeader from '@/components/CategoryHeader';
 import WorkoutsList from '@/components/WorkoutsList';
 import FitnessScreen from '@/components/ui/FitnessScreen';
 import { useLanguage } from '@/lib/LanguageContext';
-import { getWorkouts } from '@/lib/data';
+import { getWorkouts } from '@/lib/workout-catalog';
 import { CATEGORY_LABELS, type WorkoutCategory } from '@/types';
 
 export default function CategoryContent({ category }: { category: string }) {

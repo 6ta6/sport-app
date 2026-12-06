@@ -391,11 +391,22 @@ html {
 }
 
 .fitness-video__frame {
+  position: relative;
   inline-size: 100%;
-  min-block-size: 200px;
+  min-block-size: 202px; /* 200px of player height plus the two borders. */
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   border: 1px solid var(--fitness-line);
   border-radius: 0.625rem;
+}
+
+.fitness-video__frame iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
 }
 
 .fitness-video__actions {

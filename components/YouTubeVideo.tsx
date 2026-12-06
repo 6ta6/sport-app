@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { youtubeVideoId, youtubeWatchUrl } from '@/lib/youtube';
+import { mountYouTubeIframe } from '@/lib/youtube-iframe';
 import FitnessIcon from '@/components/ui/FitnessIcon';
 
 const nativePlayer = registerPlugin<{
@@ -24,26 +25,17 @@ export default function YouTubeVideo({ url, title }: { url: string; title: strin
 function Video({ id, title }: { id: string; title: string }) {
   const { language, t } = useLanguage();
   const [state, setState] = useState<VideoState>('idle');
-  const frame = useRef<HTMLIFrameElement>(null);
+  const frameHost = useRef<HTMLDivElement>(null);
   const usesNativePlayer = Capacitor.getPlatform() === 'ios';
   const showsFrame = (state === 'loading' || state === 'ready') && !usesNativePlayer;
 
   useEffect(() => {
-    if (!showsFrame) return;
-
-    function receive(event: MessageEvent) {
-      if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== location.origin) return;
-      if (event.data?.type === 'sport-app-youtube-ready') setState('ready');
-      if (event.data?.type === 'sport-app-youtube-error') setState('failed');
-    }
-
-    window.addEventListener('message', receive);
-    const timer = state === 'loading' ? window.setTimeout(() => setState('failed'), 17_000) : undefined;
-    return () => {
-      window.removeEventListener('message', receive);
-      window.clearTimeout(timer);
-    };
-  }, [showsFrame, state]);
+    if (!showsFrame || !frameHost.current) return;
+    return mountYouTubeIframe(frameHost.current, { id, language, title }, {
+      onReady: () => setState('ready'),
+      onError: () => setState('failed'),
+    });
+  }, [id, language, showsFrame, title]);
 
   async function play() {
     setState('loading');
@@ -71,17 +63,7 @@ function Video({ id, title }: { id: string; title: string }) {
 
   return (
     <div className="fitness-video">
-      {showsFrame && (
-        <iframe
-          ref={frame}
-          src={'/youtube-player.html?' + new URLSearchParams({ v: id, hl: language })}
-          title={title}
-          referrerPolicy="strict-origin-when-cross-origin"
-          allow="encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          className="fitness-video__frame"
-        />
-      )}
+      {showsFrame && <div ref={frameHost} className="fitness-video__frame" />}
       {state === 'loading' && <p role="status" className="fitness-copy">{t('video.loading')}</p>}
       {state === 'failed' && <p role="alert" className="fitness-copy">{t('video.error')}</p>}
       <div className="fitness-video__actions">
