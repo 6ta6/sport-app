@@ -32,11 +32,10 @@ npm ci
 
 ### Однократная подготовка iOS target
 
-На этапе подготовки среды `@capacitor/ios` и каталог `ios/` ещё отсутствуют. На Mac от согласованной ревизии создайте рабочую ветку и добавьте платформу. Команды ниже меняют файлы рабочей ветки. Выполняйте их только при подготовке нативного проекта.
+`@capacitor/ios` задан в lockfile. На Mac от согласованной ревизии создайте рабочую ветку и добавьте платформу, если `ios/` ещё отсутствует. При существующем Xcode-проекте перейдите к повторной сборке и подключите мост из следующего раздела.
 
 ```sh
 git switch -c ios/bootstrap
-npm install --save-exact @capacitor/ios@8.6.0
 npm run build
 npx cap add ios
 npx cap sync ios
@@ -44,6 +43,12 @@ npx cap open ios
 ```
 
 В Xcode проверьте target и схему `App`, deployment target, устройство iPhone и ориентации. Сохраните App ID, нативные настройки, схему, нативные исходники, ассеты, манифесты и разрешённые SPM зависимости в Git. Отслеживайте `package.json`, `package-lock.json` и `Package.resolved`, если он создан в используемом проекте. Выходной `out/`, сгенерированный снимок веб-ассетов Capacitor и локальные файлы подписи восстанавливаются при сборке. Перед внесением `ios/` в Git проверьте сгенерированные правила исключения. Capacitor 8 по умолчанию использует Swift Package Manager. [Capacitor iOS](https://capacitorjs.com/docs/v8/ios) · [Capacitor Environment Setup](https://capacitorjs.com/docs/v8/getting-started/environment-setup)
+
+### Подключение моста для YouTube и маршрутов
+
+1. Добавьте [SportAppBridgeViewController.swift](../native/ios/SportAppBridgeViewController.swift) в Xcode target `App`. В диалоге добавления файлов укажите исходник из репозитория и target membership `App`. Используйте ссылку на исходник в проекте, чтобы последующие checkout получали его изменения.
+2. В `Main.storyboard` выберите контроллер Capacitor и в Identity Inspector задайте Custom Class `SportAppBridgeViewController` и **Inherit Module From Target**. Если проект клиента создаёт контроллер программно, используйте этот класс вместо `CAPBridgeViewController` в точке создания. Мост регистрирует `SportAppYouTube` и сопоставляет локальные URL с экспортированными HTML.
+3. Сохраните прежний origin оболочки Capacitor, включая hostname и scheme, чтобы она видела сохранённый прогресс. Для релиза используйте локальный `out/` без `server.url`. Соберите Debug для Safari Web Inspector и Release для проверки TestFlight. [Capacitor iOS Plugins](https://capacitorjs.com/docs/v8/plugins/ios) · [Capacitor Configuration](https://capacitorjs.com/docs/v8/config)
 
 ### Повторная сборка после появления `ios/` в GitHub
 
@@ -59,7 +64,7 @@ npx cap sync ios
 npx cap open ios
 ```
 
-Убедитесь, что приложение содержит свежий `out/`, а release-конфигурация загружает локальные ресурсы. `npm start` вызывает серверный режим Next.js, который несовместим с `output: 'export'`. Для просмотра веб-экспорта используйте статический HTTP-сервер. Проверка маршрута в браузере дополняет запуск WKWebView, у которого собственное разрешение путей. [Next.js Static Exports](https://nextjs.org/docs/app/guides/static-exports) · [Capacitor Sync](https://capacitorjs.com/docs/v8/cli/commands/sync)
+Убедитесь, что приложение содержит свежий `out/`, включая `youtube-player.html`, а release-конфигурация загружает локальные ресурсы. Для просмотра веб-экспорта используйте `npm start`. Проверка маршрута в браузере дополняет запуск WKWebView, у которого собственное разрешение путей. [Next.js Static Exports](https://nextjs.org/docs/app/guides/static-exports) · [Capacitor Sync](https://capacitorjs.com/docs/v8/cli/commands/sync)
 
 ## 3. Подпись и архив
 
@@ -78,6 +83,13 @@ npx cap open ios
 - [ ] Safe Area, клавиатура, зоны касания, увеличение текста, VoiceOver и видимый активный таб. По возможности проверить компактный экран и модель с Dynamic Island.
 
 Для диагностики используйте логи Xcode и [Safari Web Inspector](https://developer.apple.com/documentation/safari-developer-tools/enabling-inspecting-content-in-your-apps) на тестовой сборке. Для выявленных сбоев запишите шаги воспроизведения и проверьте исправление в следующем build.
+
+### Приёмка YouTube 153 на iPhone
+
+- [ ] На Wi‑Fi откройте видео из карточки упражнения и из готовой тренировки. Нажмите «Смотреть видео», затем Play внутри плеера. Дождитесь реального воспроизведения в приложении и проверьте возврат к карточке после закрытия.
+- [ ] В Safari Develop → iPhone выберите WKWebView плеера Debug-сборки на iOS 16.4+. В Network проверьте начальный запрос `https://www.youtube-nocookie.com/embed/…`. Ожидается HTTP `Referer: https://<фактический-bundle-id>/` и player-параметр `origin=https://<фактический-bundle-id>`. Swift берёт Bundle ID из установленной сборки и передаёт его как HTTPS `baseURL` локального HTML. Страница плеера использует `strict-origin-when-cross-origin`. [YouTube API Client Identity](https://developers.google.com/youtube/terms/required-minimum-functionality)
+- [ ] Включите авиарежим и повторите запуск видео из обеих карточек. Проверьте сообщение, «Повторить загрузку» после возврата сети и «Открыть в YouTube». Все текстовые инструкции, каталог и активная тренировка должны оставаться доступны офлайн. Для старого сохранения установите тестовый build поверх предшествующего с тем же Bundle ID и origin Capacitor.
+- [ ] Повторите онлайн-проверку в подписанном TestFlight build без Web Inspector. Зафиксируйте build number, iOS, модель, ролики и результат. Ошибка 153 считается проверенной после воспроизведения на устройстве. При повторении запишите наличие заголовка и код из Debug-лога Xcode. [YouTube IFrame API errors](https://developers.google.com/youtube/iframe_api_reference#onError)
 
 ## 5. Карточка и отправка на App Review
 

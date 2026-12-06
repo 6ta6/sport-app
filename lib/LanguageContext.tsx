@@ -1,74 +1,62 @@
-'use client'; // Метка «клиентский компонент»: контекст с состоянием
-              // работает только в браузере
+'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import type { Language } from './translations';
 import { TRANSLATIONS } from './translations';
+import type { Language } from './translations';
 
-// Описываем, что именно контекст будет раздавать компонентам:
-// - language: текущий язык
-// - setLanguage: функция для смены языка
-// - t: функция перевода (от слова translate)
 type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
   t: (key: string) => string;
 };
 
-// Создаём сам контекст. Пока провайдер не установлен — значение null.
-// Это нужно, чтобы хук ниже мог заметить ошибку использования.
 const LanguageContext = createContext<LanguageContextValue | null>(null);
+const languageChanged = 'sport-app:language-changed';
+let memoryLanguage: Language | undefined;
 
-// Провайдер — компонент-«обёртка»: всё, что вложено между его тегами,
-// получает доступ к языку через хук useLanguage.
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  // Текущий язык. По умолчанию русский.
-  // Если в браузере сохранён другой — заменим его в useEffect ниже.
-  const [language, setLanguageState] = useState<Language>('ru');
-
-  // При первом появлении на странице читаем сохранённый язык из браузера
-  useEffect(() => {
-    const saved = localStorage.getItem('language');
-    // Берём значение, только если оно одно из двух допустимых —
-    // защита от битых или неожиданных данных
-    if (saved === 'ru' || saved === 'en') {
-      setLanguageState(saved);
-    }
-  }, []); // Пустой массив — «выполни один раз после первой отрисовки»
-
-  // Смена языка: обновляем состояние И сразу запоминаем выбор в браузере,
-  // чтобы в следующий визит язык сохранился
-  const setLanguage = (newLanguage: Language): void => {
-    setLanguageState(newLanguage);
-    localStorage.setItem('language', newLanguage);
+function subscribe(callback: () => void) {
+  window.addEventListener(languageChanged, callback);
+  window.addEventListener('storage', callback);
+  return () => {
+    window.removeEventListener(languageChanged, callback);
+    window.removeEventListener('storage', callback);
   };
-
-  // Функция перевода: по ключу возвращает текст на текущем языке.
-  // Если ключа в словаре нет — возвращаем сам ключ: так отсутствие
-  // перевода сразу видно на экране, и страница не ломается.
-  const t = (key: string): string => {
-    const value = TRANSLATIONS[language][key];
-    return value ?? key; // ?? — «если слева пусто, возьми справа»
-  };
-
-  // Раздаём данные всем детям
-  return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
-  );
 }
 
-// Хук для удобного доступа к контексту из любого компонента
+function getLanguage(): Language {
+  if (memoryLanguage) return memoryLanguage;
+  try {
+    return localStorage.getItem('language') === 'en' ? 'en' : 'ru';
+  } catch {
+    return 'ru';
+  }
+}
+
+function setLanguage(language: Language) {
+  try {
+    localStorage.setItem('language', language);
+    memoryLanguage = undefined;
+  } catch {
+    memoryLanguage = language;
+  }
+  window.dispatchEvent(new Event(languageChanged));
+}
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const language = useSyncExternalStore(subscribe, getLanguage, (): Language => 'ru');
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const t = (key: string) => TRANSLATIONS[language][key] ?? key;
+
+  return <LanguageContext.Provider value={{ language, setLanguage, t }}>{children}</LanguageContext.Provider>;
+}
+
 export function useLanguage(): LanguageContextValue {
   const context = useContext(LanguageContext);
-
-  // Если контекст пустой — значит, компонент не обёрнут в <LanguageProvider>.
-  // Бросаем ошибку с понятным сообщением, чтобы проблему было легко найти.
-  if (!context) {
-    throw new Error('useLanguage можно использовать только внутри <LanguageProvider>');
-  }
-
+  if (!context) throw new Error('useLanguage requires a LanguageProvider');
   return context;
 }

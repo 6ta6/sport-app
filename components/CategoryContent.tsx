@@ -13,7 +13,7 @@ type Props = {
 
 export default function CategoryContent({ category }: Props) {
   // Достаём язык и функцию перевода из контекста
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
 
   // Получаем массив тренировок на текущем языке (уже нормализованный)
   const workouts = getWorkouts(language);

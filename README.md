@@ -18,10 +18,12 @@ npm run dev
 ```bash
 npm run lint
 npm exec -- tsc --noEmit --incremental false
+npm run test:unit
 npm run build
+npm run start
 ```
 
-Релизная веб-сборка находится в `out/`. Для предпросмотра используйте статический HTTP-сервер с разрешением путей к HTML-страницам. `npm start` в текущем `package.json` вызывает `next start`, который несовместим с `output: 'export'`.
+Команда `npm start` открывает готовый `out/` на `http://127.0.0.1:3000`. Для E2E после сборки выполните `npx playwright install chromium` и `npm run test:e2e`. Playwright сам запустит отдельный предпросмотр. На Windows с установленным Chrome можно использовать `$env:PLAYWRIGHT_CHANNEL = 'chrome'` вместо установки Chromium.
 
 ## Документация проекта
 

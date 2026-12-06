@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import type { Exercise, Equipment } from '@/types';
+import type { Equipment } from '@/types';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getExercises } from '@/lib/data';
 import BackButton from '@/components/BackButton';
+import YouTubeVideo from '@/components/YouTubeVideo';
 
 const EQUIPMENT_KEYS: Record<Equipment, string> = {
   none: 'equipment.none',
@@ -19,18 +20,10 @@ type Props = {
   id: string;
 };
 
-function getEmbedUrl(url: string): string | null {
-  const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?]+)/);
-  if (!match) return null;
-  const videoId = match[1];
-  return `https://www.youtube-nocookie.com/embed/${videoId}`;
-}
-
 export default function ExerciseDetails({ id }: Props) {
   const { language, t } = useLanguage();
   const exercises = getExercises(language);
   const exercise = exercises.find((ex) => ex.id === id) ?? null;
-  const embedUrl = exercise?.videoUrl ? getEmbedUrl(exercise.videoUrl) : null;
 
   if (!exercise) {
     return (
@@ -97,34 +90,12 @@ export default function ExerciseDetails({ id }: Props) {
         <section className="mt-10">
           <h2 className="text-xl font-semibold text-white">{t('exercise.video')}</h2>
 
-          {!exercise.videoUrl && (
+          {exercise.videoUrl ? (
+            <YouTubeVideo url={exercise.videoUrl} title={exercise.name} />
+          ) : (
             <p className="mt-4 rounded-xl border border-gray-700 bg-gray-800 p-6 text-sm text-gray-500">
               {t('exercise.noVideo')}
             </p>
-          )}
-
-          {exercise.videoUrl && !embedUrl && (
-            <a
-              href={exercise.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-block rounded-xl bg-orange-500 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600"
-            >
-              {t('exercise.watchOnYoutube')}
-            </a>
-          )}
-
-          {embedUrl && (
-            <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-xl border border-gray-700">
-              <iframe
-                src={embedUrl}
-                title={`${t('exercise.video')}: ${exercise.name}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                frameBorder={0}
-                className="absolute inset-0 h-full w-full"
-              />
-            </div>
           )}
         </section>
       </div>

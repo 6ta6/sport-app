@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import type { WorkoutExercise } from '@/types';
 import { useLanguage } from '@/lib/LanguageContext';
+import { newWorkoutSession } from '@/lib/workout-session';
+import { saveWorkout } from '@/lib/workout-storage';
 
 // Пропсы — данные тренировки, которую запускаем
 type Props = {
@@ -11,21 +13,14 @@ type Props = {
   exercises: WorkoutExercise[];
 };
 
-export default function StartWorkoutButton({ workoutTitle, exercises }: Props) {
+export default function StartWorkoutButton({ workoutId, workoutTitle, exercises }: Props) {
   const router = useRouter();
   // Достаём функцию перевода из контекста языка
   const { t } = useLanguage();
 
   const handleClick = (): void => {
-    const workout = {
-      title: workoutTitle,
-      exercises: exercises,
-    };
-
-    // Сбрасываем старый прогресс перед записью новой тренировки
-    localStorage.removeItem('activeWorkoutProgress');
-
-    localStorage.setItem('activeWorkout', JSON.stringify(workout));
+    if (exercises.length === 0) return;
+    saveWorkout(newWorkoutSession({ workoutId, title: workoutTitle, exercises }));
     router.push('/training');
   };
 

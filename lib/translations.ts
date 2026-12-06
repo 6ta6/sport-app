@@ -6,6 +6,13 @@ export type Language = 'ru' | 'en';
 export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   // ─────────── РУССКИЙ ───────────
   ru: {
+    'language.switch': 'Переключить язык на английский',
+    'video.play': 'Смотреть видео',
+    'video.loading': 'Загружаем видео…',
+    'video.error': 'Не удалось загрузить видео. Проверьте подключение и попробуйте ещё раз.',
+    'video.retry': 'Повторить загрузку',
+    'video.close': 'Закрыть',
+
     'home.subtitle': 'Твой помощник для тренировок',
     'home.workouts': 'Тренировки',
     'home.workoutsDesc': 'Готовые программы для разных видов спорта',
@@ -80,7 +87,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'exercise.details': 'Детали упражнения',
     'exercise.video': 'Видео с техникой',
     'exercise.noVideo': 'Видео пока не добавлено.',
-    'exercise.watchOnYoutube': 'Смотреть на YouTube ↗',
+    'exercise.watchOnYoutube': 'Открыть в YouTube ↗',
     'exercise.notFound': 'Упражнение не найдено',
     'exercise.notFoundDesc': 'Упражнения с таким id не существует. Вернись в библиотеку.',
 
@@ -111,6 +118,13 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
   // ─────────── АНГЛИЙСКИЙ ───────────
   en: {
+    'language.switch': 'Switch language to Russian',
+    'video.play': 'Play video',
+    'video.loading': 'Loading video…',
+    'video.error': 'Could not load the video. Check your connection and try again.',
+    'video.retry': 'Retry video',
+    'video.close': 'Close',
+
     'home.subtitle': 'Your workout companion',
     'home.workouts': 'Workouts',
     'home.workoutsDesc': 'Ready-made programs for different sports',
@@ -185,7 +199,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'exercise.details': 'Exercise Details',
     'exercise.video': 'Technique Video',
     'exercise.noVideo': 'No video added yet.',
-    'exercise.watchOnYoutube': 'Watch on YouTube ↗',
+    'exercise.watchOnYoutube': 'Open in YouTube ↗',
     'exercise.notFound': 'Exercise not found',
     'exercise.notFoundDesc': 'No exercise with this id exists. Go back to the library.',
 

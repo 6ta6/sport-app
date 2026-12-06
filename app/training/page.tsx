@@ -1,120 +1,55 @@
-'use client'; // Метка «клиентский компонент»: код выполняется в браузере
+'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-
-import type { Exercise, WorkoutExercise } from '../../types';
 import { useLanguage } from '@/lib/LanguageContext';
-import { getExercises } from '@/lib/data'; // Утилита для получения упражнений на нужном языке
-
-// Форма тренировки, которая лежит в localStorage
-type ActiveWorkout = {
-  title: string;
-  exercises: WorkoutExercise[];
-};
-
-// Форма прогресса, которую сохраняем отдельно
-type WorkoutProgress = {
-  currentIndex: number;
-  currentSet: number;
-};
-
-const PROGRESS_KEY = 'activeWorkoutProgress';
+import { getExercises, getWorkouts } from '@/lib/data';
+import { completeSet } from '@/lib/workout-session';
+import type { ActiveWorkout } from '@/lib/workout-session';
+import { saveWorkout, useWorkoutSession } from '@/lib/workout-storage';
 
 export default function TrainingPage() {
-  // Достаём язык и функцию перевода из контекста
   const { language, t } = useLanguage();
+  const session = useWorkoutSession();
+  const [finished, setFinished] = useState<ActiveWorkout | null>(null);
 
-  // Получаем массив упражнений на текущем языке
-  const exercises = getExercises(language);
+  function handleCompleteSet() {
+    if (!session) return;
+    const next = completeSet(session);
+    saveWorkout(next);
+    if (!next) setFinished(session.workout);
+  }
 
-  const [workout, setWorkout] = useState<ActiveWorkout | null>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [currentSet, setCurrentSet] = useState(1);
-  const [isFinished, setIsFinished] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // useEffect выполняется ПОСЛЕ первой отрисовки страницы
-  useEffect(() => {
-    const savedWorkout = localStorage.getItem('activeWorkout');
-    let parsedWorkout: ActiveWorkout | null = null;
-
-    if (savedWorkout) {
-      try {
-        parsedWorkout = JSON.parse(savedWorkout) as ActiveWorkout;
-        setWorkout(parsedWorkout);
-      } catch {
-        setWorkout(null);
-      }
-    }
-
-    if (parsedWorkout) {
-      const savedProgress = localStorage.getItem(PROGRESS_KEY);
-
-      if (savedProgress) {
-        try {
-          const progress = JSON.parse(savedProgress) as WorkoutProgress;
-
-          if (progress.currentIndex >= 0 && progress.currentIndex < parsedWorkout.exercises.length) {
-            setCurrentIndex(progress.currentIndex);
-
-            const currentExercise = parsedWorkout.exercises[progress.currentIndex];
-            if (progress.currentSet >= 1 && progress.currentSet <= currentExercise.sets) {
-              setCurrentSet(progress.currentSet);
-            }
-          }
-        } catch {
-          // Используем значения по умолчанию
-        }
-      }
-    }
-
-    setIsLoading(false);
-  }, []);
-
-  // Ищем полное описание упражнения в библиотеке по его id
-  const findExercise = (id: string): Exercise | undefined =>
-    exercises.find((exercise) => exercise.id === id);
-
-  const handleCompleteSet = (): void => {
-    if (!workout) return;
-
-    const current = workout.exercises[currentIndex];
-
-    let nextIndex = currentIndex;
-    let nextSet = currentSet;
-    let finished = false;
-
-    if (currentSet < current.sets) {
-      nextSet = currentSet + 1;
-    } else if (currentIndex + 1 < workout.exercises.length) {
-      nextIndex = currentIndex + 1;
-      nextSet = 1;
-    } else {
-      finished = true;
-    }
-
-    if (finished) {
-      setIsFinished(true);
-      localStorage.removeItem('activeWorkout');
-      localStorage.removeItem(PROGRESS_KEY);
-    } else {
-      setCurrentIndex(nextIndex);
-      setCurrentSet(nextSet);
-
-      const progress: WorkoutProgress = {
-        currentIndex: nextIndex,
-        currentSet: nextSet,
-      };
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-    }
-  };
-
-  if (isLoading) {
+  if (session === undefined) {
     return <main className="min-h-screen bg-gray-900" />;
   }
 
-  if (!workout) {
+  function workoutTitle(workout: ActiveWorkout) {
+    if (workout.custom) return t('builder.workoutTitle');
+    return getWorkouts(language).find(({ id }) => id === workout.workoutId)?.title ?? workout.title;
+  }
+
+  if (finished && !session) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 px-4 text-center">
+        <h1 className="text-3xl font-bold text-white sm:text-4xl">
+          {t('training.finished')} 🎉
+        </h1>
+        <p className="mt-3 text-gray-400">
+          «{workoutTitle(finished)}»: {t('training.finishedStats')} — {finished.exercises.length}.{' '}
+          {t('training.finishedCongrats')}
+        </p>
+        <Link
+          href="/"
+          className="mt-8 rounded-full bg-orange-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600"
+        >
+          {t('training.backHome')}
+        </Link>
+      </main>
+    );
+  }
+
+  if (!session) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 px-4 text-center">
         <h1 className="text-2xl font-bold text-white sm:text-3xl">{t('training.noActive')}</h1>
@@ -129,28 +64,9 @@ export default function TrainingPage() {
     );
   }
 
-  if (isFinished) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-gray-900 px-4 text-center">
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">
-          {t('training.finished')} 🎉
-        </h1>
-        <p className="mt-3 text-gray-400">
-          «{workout.title}»: {t('training.finishedStats')} — {workout.exercises.length}.{' '}
-          {t('training.finishedCongrats')}
-        </p>
-        <Link
-          href="/"
-          className="mt-8 rounded-full bg-orange-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-orange-600"
-        >
-          {t('training.backHome')}
-        </Link>
-      </main>
-    );
-  }
-
+  const { workout, progress: { currentIndex, currentSet } } = session;
   const current = workout.exercises[currentIndex];
-  const exerciseInfo = findExercise(current.exerciseId);
+  const exerciseInfo = getExercises(language).find(({ id }) => id === current.exerciseId);
 
   const totalSets = workout.exercises.reduce((sum, item) => sum + item.sets, 0);
 
@@ -162,7 +78,7 @@ export default function TrainingPage() {
 
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-40 h-1.5 bg-gray-800">
+      <div className="fixed inset-x-0 z-40 h-1.5 bg-gray-800" style={{ top: 'env(safe-area-inset-top, 0px)' }}>
         <div
           className="h-full bg-orange-500 transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
@@ -194,7 +110,7 @@ export default function TrainingPage() {
           </p>
         </div>
 
-        {current && (
+        {exerciseInfo && (
           <Link
             href={`/exercises/${current.exerciseId}`}
             className="mt-6 rounded-full bg-gray-700 px-5 py-2.5 text-sm font-medium text-gray-200 transition-colors hover:bg-gray-600"

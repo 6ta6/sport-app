@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import type { Exercise, Equipment, MuscleGroup, WorkoutExercise } from '../../types';
+import type { Exercise, Equipment, WorkoutExercise } from '../../types';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getExercises } from '@/lib/data';
+import { builderGoal } from '@/lib/workout-builder';
+import { newWorkoutSession } from '@/lib/workout-session';
+import { saveWorkout } from '@/lib/workout-storage';
 
 const MIN_TARGET = 0;
-const MAX_TARGET = 10;
 
 // НОВОЕ: группы для конструктора (без combo) — теперь 6 групп
 type BuilderGroup = 'arms' | 'legs' | 'back' | 'shoulders' | 'chest' | 'core';
@@ -56,6 +58,8 @@ function shuffle<T>(array: T[]): T[] {
 export default function BuilderPage() {
   const { language, t } = useLanguage();
   const exercises = getExercises(language);
+  const exercisesById = new Map(exercises.map((exercise) => [exercise.id, exercise]));
+  const groupExercises = (group: BuilderGroup) => exercises.filter((exercise) => exercise.muscleGroup === group);
 
   // НОВОЕ: начальное состояние selected — 6 пустых массивов
   const [selected, setSelected] = useState<SelectedExercises>({
@@ -85,14 +89,12 @@ export default function BuilderPage() {
     selected[exercise.muscleGroup as BuilderGroup]?.some((item) => item.id === exercise.id) ?? false;
 
   const addExercise = (exercise: Exercise): void => {
-    if (isAdded(exercise)) return;
-    const group = exercise.muscleGroup as BuilderGroup;
-    if (!GROUPS.includes(group)) return; // защита от combo
-
-    setSelected((prev) => ({
-      ...prev,
-      [group]: [...prev[group], exercise],
-    }));
+    const group = exercise.muscleGroup;
+    if (group === 'combo') return;
+    setSelected((prev) => {
+      if (prev[group].some((item) => item.id === exercise.id)) return prev;
+      return { ...prev, [group]: [...prev[group], exercise] };
+    });
   };
 
   const removeExercise = (group: BuilderGroup, id: string): void => {
@@ -104,7 +106,7 @@ export default function BuilderPage() {
 
   const changeTarget = (group: BuilderGroup, delta: number): void => {
     setTargets((prev) => {
-      const newValue = Math.min(MAX_TARGET, Math.max(MIN_TARGET, prev[group] + delta));
+      const newValue = builderGoal(groupExercises(group).length, prev[group] + delta);
       return { ...prev, [group]: newValue };
     });
   };
@@ -116,41 +118,31 @@ export default function BuilderPage() {
     };
 
     GROUPS.forEach((group) => {
-      const groupExercises = exercises.filter((exercise) => exercise.muscleGroup === group);
-      randomSelected[group] = shuffle(groupExercises).slice(0, targets[group]);
+      randomSelected[group] = shuffle(groupExercises(group)).slice(0, targets[group]);
     });
 
     setSelected(randomSelected);
   };
 
   // Считаем общее количество выбранных упражнений во всех группах
-const totalSelected = GROUPS.reduce((sum, group) => sum + selected[group].length, 0);
+  const totalSelected = GROUPS.reduce((sum, group) => sum + selected[group].length, 0);
 
 // Кнопка активна, только если выбрано хотя бы 1 упражнение
 // И в каждой группе выполнено минимальное требование
-const canStart = totalSelected > 0 && GROUPS.every((group) => selected[group].length >= targets[group]);
+  const canStart = totalSelected > 0 && GROUPS.every((group) => selected[group].length >= targets[group]);
 
   const startWorkout = (): void => {
-  const workoutExercises: WorkoutExercise[] = GROUPS.flatMap((group) =>
-    selected[group].map((exercise) => ({
-      exerciseId: exercise.id,
-      sets: exercise.defaultSets,
-      reps: exercise.defaultReps,
-    }))
-  );
-
-  // ЗАЩИТА: не начинаем тренировку, если нет ни одного упражнения
-  if (workoutExercises.length === 0) return;
-
-  const workout = {
-    title: t('builder.workoutTitle'),
-    exercises: workoutExercises,
+    if (!canStart) return;
+    const workoutExercises: WorkoutExercise[] = GROUPS.flatMap((group) =>
+      selected[group].map((exercise) => ({
+        exerciseId: exercise.id,
+        sets: exercise.defaultSets,
+        reps: exercise.defaultReps,
+      }))
+    );
+    saveWorkout(newWorkoutSession({ custom: true, title: t('builder.workoutTitle'), exercises: workoutExercises }));
+    router.push('/training');
   };
-
-  localStorage.removeItem('activeWorkoutProgress');
-  localStorage.setItem('activeWorkout', JSON.stringify(workout));
-  router.push('/training');
-};
 
   // Исключаем combo из фильтрации
   const filteredExercises = exercises.filter((exercise) => {
@@ -198,7 +190,7 @@ const canStart = totalSelected > 0 && GROUPS.every((group) => selected[group].le
             {/* НОВОЕ: сетка колонок — 1 на мобильном, 2 на планшете, 3 на десктопе */}
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {GROUPS.map((group) => {
-                const items = selected[group];
+                const items = selected[group].map((exercise) => exercisesById.get(exercise.id) ?? exercise);
                 const isDone = items.length >= targets[group];
 
                 return (
@@ -226,7 +218,7 @@ const canStart = totalSelected > 0 && GROUPS.every((group) => selected[group].le
 
                       <button
                         onClick={() => changeTarget(group, 1)}
-                        disabled={targets[group] >= MAX_TARGET}
+                        disabled={targets[group] >= builderGoal(groupExercises(group).length)}
                         aria-label={`+ ${t(`muscles.${group}`)}`}
                         className="h-7 w-7 rounded-full bg-gray-700 text-sm text-gray-300 transition-colors hover:bg-orange-500 hover:text-white disabled:opacity-40"
                       >

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-import type { Exercise, MuscleGroup, Equipment, Difficulty } from '../../types';
+import type { MuscleGroup, Equipment, Difficulty } from '../../types';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getExercises } from '@/lib/data';
 
