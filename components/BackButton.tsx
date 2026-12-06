@@ -3,6 +3,7 @@
 
 import { useRouter } from 'next/navigation'; // Хук для навигации между страницами
 import { useLanguage } from '@/lib/LanguageContext'; // Хук перевода
+import FitnessIcon from '@/components/ui/FitnessIcon';
 
 // Компонент «Назад»: возвращает пользователя на предыдущую страницу
 // в истории браузера. Если истории нет (страница открыта напрямую),
@@ -27,10 +28,11 @@ export default function BackButton() {
   return (
     // Текст кнопки теперь берём из переводов
     <button
+      type="button"
       onClick={handleClick}
-      className="text-sm text-orange-400 transition-colors hover:text-orange-300"
+      className="fitness-back"
     >
-      ← {t('back')}
+      <FitnessIcon name="back" />{t('back')}
     </button>
   );
 }

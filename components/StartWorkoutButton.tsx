@@ -5,6 +5,7 @@ import type { WorkoutExercise } from '@/types';
 import { useLanguage } from '@/lib/LanguageContext';
 import { newWorkoutSession } from '@/lib/workout-session';
 import { saveWorkout } from '@/lib/workout-storage';
+import FitnessIcon from '@/components/ui/FitnessIcon';
 
 // Пропсы — данные тренировки, которую запускаем
 type Props = {
@@ -26,11 +27,11 @@ export default function StartWorkoutButton({ workoutId, workoutTitle, exercises 
 
   return (
     <button
+      type="button"
       onClick={handleClick}
-      className="rounded-full bg-green-500 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-green-600"
+      className="fitness-button fitness-button--primary"
     >
-      {/* Текст кнопки берём из переводов.
-          Эмодзи уже входит в значение ключа 'workouts.startButton'. */}
+      <FitnessIcon name="play" />
       {t('workouts.startButton')}
     </button>
   );

@@ -1,52 +1,47 @@
 'use client';
 
-import Link from 'next/link';
-
-import type { WorkoutCategory } from '../../types';
+import FitnessCardLink from '@/components/ui/FitnessCardLink';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getWorkouts } from '@/lib/data';
 
-// УДАЛЕНЫ: bodybuilders и runners
-const CATEGORIES: WorkoutCategory[] = [
-  'wrestlers',
-  'crossfit',
-  'martial-arts',
-];
+const CATEGORIES = ['wrestlers', 'crossfit', 'martial-arts'] as const;
 
 export default function WorkoutsPage() {
   const { language, t } = useLanguage();
   const workouts = getWorkouts(language);
+  const [titleLead, ...titleRest] = t('workouts.title').split(' ');
+  const number = new Intl.NumberFormat(language);
+  const plural = new Intl.PluralRules(language);
 
   return (
-    <main className="min-h-screen bg-gray-900 px-4 py-8 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="text-3xl font-bold text-white">{t('workouts.title')}</h1>
-        <p className="mt-2 text-gray-400">{t('workouts.subtitle')}</p>
+    <main id="workouts-content" tabIndex={-1} className="fitness-container">
+      <div className="fitness-hero">
+        <h1 className="fitness-hero__title">
+          <span>{titleLead}</span>{' '}
+          <span className="fitness-hero__title-accent">{titleRest.join(' ')}</span>
+        </h1>
+        <p className="fitness-hero__description">{t('workouts.subtitle')}</p>
+      </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORIES.map((category) => {
-            const count = workouts.filter((workout) =>
-              (workout.categories || []).includes(category)
-            ).length;
+      <section aria-labelledby="workouts-categories">
+        <h2 id="workouts-categories" className="fitness-section-title">{t('workouts.categories')}</h2>
+        <ul className="fitness-card-list" role="list">
+          {CATEGORIES.map((id) => {
+            const count = workouts.filter(({ categories }) => categories.includes(id)).length;
 
             return (
-              <Link
-                key={category}
-                href={`/workouts/${category}`}
-                className="rounded-xl border border-gray-700 bg-gray-800 p-6 transition-colors hover:border-orange-500/60"
-              >
-                <h2 className="text-xl font-bold text-white">
-                  {t(`categories.${category}`)}
-                </h2>
-                <p className="mt-2 text-sm text-gray-400">
-                  {t('workouts.workoutsCount')}: {count}
-                </p>
-                <p className="mt-4 text-sm font-medium text-orange-400">→</p>
-              </Link>
+              <li key={id} className={id === 'wrestlers' ? 'fitness-card-list__wide' : undefined}>
+                <FitnessCardLink
+                  href={`/workouts/${id}`}
+                  title={t(`categories.${id}`)}
+                  detail={`${number.format(count)} ${t(`workouts.count.${plural.select(count)}`)}`}
+                  discipline={id}
+                />
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
     </main>
   );
 }

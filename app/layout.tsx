@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import './fitness.css';
+import './fitness-screens.css';
 import AppShell from '@/components/AppShell';
 import { LanguageProvider } from '@/lib/LanguageContext';
 

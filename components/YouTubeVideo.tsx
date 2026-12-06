@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { youtubeVideoId, youtubeWatchUrl } from '@/lib/youtube';
+import FitnessIcon from '@/components/ui/FitnessIcon';
 
 const nativePlayer = registerPlugin<{
   open(options: {
@@ -69,7 +70,7 @@ function Video({ id, title }: { id: string; title: string }) {
   }
 
   return (
-    <div className="mt-4">
+    <div className="fitness-video">
       {showsFrame && (
         <iframe
           ref={frame}
@@ -78,14 +79,15 @@ function Video({ id, title }: { id: string; title: string }) {
           referrerPolicy="strict-origin-when-cross-origin"
           allow="encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
-          className="aspect-video min-h-[200px] w-full rounded-xl border border-gray-700"
+          className="fitness-video__frame"
         />
       )}
-      {state === 'loading' && <p role="status" className="text-sm text-gray-400">{t('video.loading')}</p>}
-      {state === 'failed' && <p role="alert" className="text-sm text-gray-400">{t('video.error')}</p>}
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+      {state === 'loading' && <p role="status" className="fitness-copy">{t('video.loading')}</p>}
+      {state === 'failed' && <p role="alert" className="fitness-copy">{t('video.error')}</p>}
+      <div className="fitness-video__actions">
         {(state === 'idle' || state === 'failed') && (
-          <button type="button" onClick={play} className="min-h-11 rounded-xl bg-orange-500 px-4 font-medium text-white">
+          <button type="button" onClick={play} className="fitness-button">
+            <FitnessIcon name="play" />
             {t(state === 'failed' ? 'video.retry' : 'video.play')}
           </button>
         )}
@@ -94,7 +96,7 @@ function Video({ id, title }: { id: string; title: string }) {
           target="_blank"
           rel="noopener"
           referrerPolicy="strict-origin-when-cross-origin"
-          className="inline-flex min-h-11 items-center text-orange-400"
+          className="fitness-back"
         >
           {t('exercise.watchOnYoutube')}
         </a>

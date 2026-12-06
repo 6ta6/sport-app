@@ -1,105 +1,68 @@
-'use client'; // Метка «клиентский компонент»: нужен для поиска (useState)
+'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import StartWorkoutButton from '@/components/StartWorkoutButton';
 import YouTubeVideo from '@/components/YouTubeVideo';
+import FitnessIcon from '@/components/ui/FitnessIcon';
+import { FitnessSearch } from '@/components/ui/FitnessFilters';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getExercises } from '@/lib/data';
+import type { Workout } from '@/types';
 
-import type { Exercise, Workout } from '@/types';
-
-// Пропсы — тренировки одной категории, переданные серверной страницей
-type Props = {
-  workouts: Workout[];
-};
-
-export default function WorkoutsList({ workouts }: Props) {
-  // Достаём язык и функцию перевода из контекста
+export default function WorkoutsList({ workouts }: { workouts: Workout[] }) {
   const { language, t } = useLanguage();
-
-  // Получаем массив упражнений на текущем языке
-  const exercises = getExercises(language);
-
-  // Текущий текст в поле поиска
+  const exercisesById = new Map(getExercises(language).map((exercise) => [exercise.id, exercise]));
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Ищем упражнение в библиотеке по его id
-  const getExerciseById = (id: string): Exercise | undefined =>
-    exercises.find((exercise) => exercise.id === id);
-
-  // Отбираем тренировки, у которых название ИЛИ описание содержит поисковый запрос
-  const filteredWorkouts = workouts.filter((workout) => {
-    const query = searchQuery.toLowerCase();
-    const matchesTitle = workout.title.toLowerCase().includes(query);
-    const matchesDescription = workout.description.toLowerCase().includes(query);
-    return matchesTitle || matchesDescription;
-  });
+  const query = searchQuery.toLowerCase();
+  const filteredWorkouts = workouts.filter(({ title, description }) =>
+    title.toLowerCase().includes(query) || description.toLowerCase().includes(query)
+  );
 
   return (
-    <div>
-      <input
-        type="text"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder={t('workouts.search')}
-        className="w-full rounded-full border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-colors focus:border-orange-500"
-      />
-
+    <>
+      <FitnessSearch label={t('workouts.search')} value={searchQuery} onChange={setSearchQuery} />
       {filteredWorkouts.length === 0 ? (
-        <p className="mt-6 text-gray-400">{t('workouts.notFound')}</p>
+        <p role="status" className="fitness-panel fitness-copy">{t('workouts.notFound')}</p>
       ) : (
-        <div className="mt-6 space-y-6">
+        <div className="fitness-workout-list">
           {filteredWorkouts.map((workout) => (
-            <article key={workout.id} className="rounded-xl border border-gray-700 bg-gray-800 p-6">
-              {/* Название тренировки — теперь на языке пользователя */}
-              <h2 className="text-xl font-semibold text-white">{workout.title}</h2>
-              {/* Описание — тоже на языке пользователя */}
-              <p className="mt-2 text-sm text-gray-400">{workout.description}</p>
+            <article key={workout.id} className="fitness-panel fitness-workout">
+              <div>
+                <h2 className="fitness-card-title">{workout.title}</h2>
+                <p className="fitness-copy">{workout.description}</p>
+              </div>
 
-              {workout.videoUrl && <YouTubeVideo url={workout.videoUrl} title={workout.title} />}
+              <StartWorkoutButton workoutId={workout.id} workoutTitle={workout.title} exercises={workout.exercises} />
 
-              <ul className="mt-4 divide-y divide-gray-700 border-y border-gray-700">
+              <ol className="fitness-plan" role="list">
                 {workout.exercises.map((item, index) => {
-                  const exercise = getExerciseById(item.exerciseId);
-
+                  const exercise = exercisesById.get(item.exerciseId);
                   return (
-                    <li key={item.exerciseId} className="flex items-center justify-between gap-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className="w-5 text-sm text-gray-500">{index + 1}.</span>
-                        {exercise ? (
-                          <Link
-                            href={`/exercises/${exercise.id}`}
-                            className="text-sm text-gray-200 transition-colors hover:text-orange-400"
-                          >
-                            {exercise.name}
-                          </Link>
-                        ) : (
-                          // Запасной текст теперь берём из переводов
-                          <span className="text-sm text-gray-200">
-                            {t('training.unknownExercise')}
-                          </span>
-                        )}
-                      </div>
-                      <span className="whitespace-nowrap text-sm font-medium text-orange-400">
-                        {item.sets} × {item.reps}
-                      </span>
+                    <li key={index} className="fitness-plan__item">
+                      <span className="fitness-plan__index" aria-hidden="true">{index + 1}</span>
+                      {exercise ? (
+                        <Link href={`/exercises/${exercise.id}`} className="fitness-plan__link">
+                          <span>{exercise.name}</span>
+                          <span className="fitness-plan__dose">{item.sets} × {item.reps}</span>
+                          <FitnessIcon name="chevron" />
+                        </Link>
+                      ) : (
+                        <span className="fitness-plan__link">
+                          <span>{t('training.unknownExercise')}</span>
+                          <span className="fitness-plan__dose">{item.sets} × {item.reps}</span>
+                        </span>
+                      )}
                     </li>
                   );
                 })}
-              </ul>
+              </ol>
 
-              <div className="mt-4">
-                <StartWorkoutButton
-                  workoutId={workout.id}
-                  workoutTitle={workout.title}
-                  exercises={workout.exercises}
-                />
-              </div>
+              {workout.videoUrl && <YouTubeVideo url={workout.videoUrl} title={workout.title} />}
             </article>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }

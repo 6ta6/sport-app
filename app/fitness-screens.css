@@ -1,0 +1,663 @@
+html {
+  color-scheme: dark;
+  scroll-padding-block-end: calc(var(--fitness-nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+.fitness-screen {
+  display: grid;
+  gap: 1.375rem;
+  padding-block-start: 1.5rem;
+}
+
+.fitness-screen--centered {
+  align-content: center;
+  --fitness-screen-offset: calc(6.5rem + var(--fitness-nav-height) +
+    env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+  min-block-size: max(0px, calc(100vh - var(--fitness-screen-offset)));
+  min-block-size: max(0px, calc(100dvh - var(--fitness-screen-offset)));
+}
+
+.fitness-page-heading {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.fitness-page-title {
+  color: var(--fitness-text);
+  font-size: clamp(2.125rem, 9.5vw, 3.625rem);
+  font-weight: 780;
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.fitness-card-title {
+  font-size: clamp(1.375rem, 5.9vw, 1.75rem);
+  font-weight: 740;
+  letter-spacing: -0.033em;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.fitness-copy {
+  max-inline-size: 41rem;
+  color: var(--fitness-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fitness-panel {
+  min-inline-size: 0;
+  padding: clamp(0.875rem, 4vw, 1.25rem);
+  border: 1px solid var(--fitness-line);
+  border-radius: var(--fitness-radius-sm);
+  background: var(--fitness-surface);
+}
+
+.fitness-button,
+.fitness-back,
+.fitness-filter,
+.fitness-stepper__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-inline-size: var(--fitness-tap);
+  min-block-size: var(--fitness-tap);
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  color: var(--fitness-text);
+  font-size: 0.9375rem;
+  font-weight: 680;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.fitness-screen button:not(:disabled) {
+  cursor: pointer;
+}
+
+.fitness-button {
+  padding: 0.65rem 0.85rem;
+  border-color: var(--fitness-line);
+  background: var(--fitness-bg);
+}
+
+.fitness-button--primary {
+  min-block-size: max(var(--fitness-tap), 3.125rem);
+  border-color: transparent;
+  background: var(--fitness-accent);
+  color: var(--fitness-bg);
+}
+
+.fitness-button:disabled,
+.fitness-stepper__button:disabled {
+  border-color: var(--fitness-line);
+  background: var(--fitness-bar);
+  color: var(--fitness-muted);
+}
+
+.fitness-back {
+  justify-self: start;
+  padding-inline: 0.5rem;
+  color: var(--fitness-accent);
+}
+
+.fitness-button svg,
+.fitness-back svg {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.fitness-screen :is(button, a, input):focus-visible {
+  outline: 2px solid var(--fitness-accent);
+  outline-offset: 3px;
+}
+
+.fitness-screen :is(button, a) {
+  touch-action: manipulation;
+  transition: background-color var(--fitness-motion), border-color var(--fitness-motion),
+    color var(--fitness-motion), transform var(--fitness-motion);
+}
+
+.fitness-button:active:not(:disabled),
+.fitness-filter:active {
+  transform: scale(0.977);
+}
+
+.fitness-search {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: max(var(--fitness-tap), 3rem);
+  padding-inline: 0.75rem;
+  border: 1px solid var(--fitness-line);
+  border-radius: 0.75rem;
+  background: var(--fitness-bar);
+}
+
+.fitness-search:focus-within {
+  border-color: var(--fitness-accent);
+}
+
+.fitness-search svg {
+  flex: none;
+  inline-size: 1.25rem;
+  color: var(--fitness-muted);
+}
+
+.fitness-search input {
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: var(--fitness-tap);
+  font-size: 1rem;
+}
+
+.fitness-search input::placeholder {
+  color: var(--fitness-muted);
+}
+
+.fitness-filters,
+.fitness-tags,
+.fitness-video__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.fitness-filter {
+  padding-inline: 0.75rem;
+  border-color: var(--fitness-line);
+  background: var(--fitness-bar);
+  color: var(--fitness-muted);
+  font-size: 0.875rem;
+}
+
+.fitness-filter[aria-pressed="true"] {
+  border-color: var(--fitness-accent);
+  background: var(--fitness-accent-soft);
+  color: var(--fitness-accent);
+}
+
+.fitness-tag {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--fitness-line);
+  border-radius: 0.45rem;
+  background: var(--fitness-bar);
+  color: var(--fitness-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.fitness-tag--accent {
+  border-color: transparent;
+  background: var(--fitness-accent-soft);
+  color: var(--fitness-accent);
+}
+
+.fitness-category-header,
+.fitness-detail-heading {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fitness-category-header > .fitness-back,
+.fitness-detail-heading > .fitness-back {
+  margin-block-start: -0.5rem;
+  margin-inline-start: -0.5rem;
+}
+
+.fitness-category-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-block-size: 9.25rem;
+  overflow: hidden;
+  border: 1px solid var(--fitness-line);
+  border-radius: var(--fitness-radius-sm);
+  background: var(--fitness-surface);
+}
+
+.fitness-category-hero img {
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.fitness-category-hero[data-discipline="wrestlers"] img {
+  object-position: 64% 48%;
+}
+
+.fitness-category-hero[data-discipline="martial-arts"] img {
+  object-position: center 25%;
+}
+
+.fitness-category-hero::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(16 16 18 / 88%), transparent),
+    linear-gradient(0deg, rgb(16 16 18 / 94%), rgb(16 16 18 / 16%) 85%);
+  content: "";
+}
+
+.fitness-category-hero__copy {
+  position: relative;
+  z-index: 1;
+  padding: 1rem;
+}
+
+.fitness-category-hero__copy p {
+  margin-block-start: 0.35rem;
+  color: var(--fitness-accent);
+  font-size: 0.875rem;
+}
+
+.fitness-filter-stack,
+.fitness-catalog,
+.fitness-catalog__list,
+.fitness-workout-list,
+.fitness-workout,
+.fitness-video,
+.fitness-builder-library,
+.fitness-builder-actions,
+.fitness-session-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fitness-workout-list {
+  gap: 1rem;
+}
+
+.fitness-workout {
+  gap: 0.875rem;
+}
+
+.fitness-workout .fitness-copy,
+.fitness-detail-heading .fitness-tags {
+  margin-block-start: 0.375rem;
+}
+
+.fitness-plan {
+  border-block-start: 1px solid var(--fitness-line);
+}
+
+.fitness-plan__item {
+  display: grid;
+  grid-template-columns: 1.45rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.375rem;
+  border-block-end: 1px solid var(--fitness-line);
+}
+
+.fitness-plan__index,
+.fitness-plan__dose {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-plan__index {
+  color: var(--fitness-muted);
+}
+
+.fitness-plan__link {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--fitness-tap);
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fitness-plan__dose {
+  margin-inline-start: auto;
+  color: var(--fitness-accent);
+  white-space: nowrap;
+}
+
+.fitness-plan__link svg {
+  flex: none;
+  inline-size: 0.875rem;
+  color: var(--fitness-muted);
+}
+
+.fitness-result-count {
+  color: var(--fitness-muted);
+  font-size: 0.875rem;
+}
+
+.fitness-exercise-row {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  inline-size: 100%;
+  text-align: start;
+}
+
+.fitness-exercise-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.fitness-exercise-row__header svg {
+  flex: none;
+  inline-size: 1.125rem;
+  color: var(--fitness-accent);
+}
+
+.fitness-exercise-row__preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.fitness-exercise-row__added {
+  display: block;
+  margin-block-start: 0.25rem;
+  color: var(--fitness-accent);
+  font-size: 0.75rem;
+  letter-spacing: normal;
+}
+
+.fitness-instructions .fitness-copy {
+  color: var(--fitness-text);
+  font-size: 1rem;
+  line-height: 1.62;
+}
+
+.fitness-video {
+  padding: 0.625rem;
+  border: 1px solid var(--fitness-line);
+  border-radius: 0.75rem;
+  background: var(--fitness-bar);
+}
+
+.fitness-video__frame {
+  inline-size: 100%;
+  min-block-size: 200px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--fitness-line);
+  border-radius: 0.625rem;
+}
+
+.fitness-video__actions {
+  align-items: center;
+}
+
+.fitness-video__actions > * {
+  flex: 1 1 auto;
+}
+
+.fitness-goals,
+.fitness-session-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.1rem), 1fr));
+  gap: 0.625rem;
+  align-items: start;
+}
+
+.fitness-goal {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.625rem;
+}
+
+.fitness-goal__heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+
+.fitness-goal__count {
+  color: var(--fitness-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-goal__count--met {
+  color: var(--fitness-accent);
+}
+
+.fitness-stepper {
+  display: grid;
+  grid-template-columns: auto minmax(1.1rem, 1fr) auto;
+  align-items: center;
+  text-align: center;
+  color: var(--fitness-text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-stepper__button {
+  padding-inline: 0.25rem;
+  border-color: var(--fitness-line);
+  background: var(--fitness-bar);
+  color: var(--fitness-accent);
+  font-size: 1.25rem;
+}
+
+.fitness-goal__items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  padding-block: 0.25rem;
+  border-block-start: 1px solid var(--fitness-line);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.fitness-builder-actions {
+  margin-block-start: 0.875rem;
+}
+
+.fitness-builder-actions .fitness-copy {
+  font-size: 0.8125rem;
+}
+
+.fitness-session-progress {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.fitness-session-progress__line,
+.fitness-session-task__position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.fitness-session-progress__name {
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.fitness-progress {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.4rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--fitness-line);
+  color: var(--fitness-accent);
+}
+
+.fitness-progress::-webkit-progress-bar { background: var(--fitness-line); }
+.fitness-progress::-webkit-progress-value { background: var(--fitness-accent); }
+.fitness-progress::-moz-progress-bar { background: var(--fitness-accent); }
+
+.fitness-session-task {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 5vw, 2rem);
+  background: linear-gradient(145deg, var(--fitness-surface), var(--fitness-bar) 88%);
+}
+
+.fitness-session-task__position {
+  color: var(--fitness-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-session-task__position span:last-child {
+  color: var(--fitness-accent);
+  font-weight: 640;
+}
+
+.fitness-session-task__name {
+  display: grid;
+  gap: 0.55rem;
+  justify-items: start;
+}
+
+.fitness-session-task__name .fitness-page-title {
+  text-wrap: pretty;
+}
+
+.fitness-session-task__reps {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid var(--fitness-line);
+}
+
+.fitness-session-task__reps dt,
+.fitness-session-stats dt {
+  color: var(--fitness-muted);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.fitness-session-task__reps dd,
+.fitness-session-stats dd {
+  order: -1;
+  font-size: 3.25rem;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.fitness-session-result {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  inline-size: min(100%, 31rem);
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+  background: radial-gradient(ellipse at top, var(--fitness-accent-soft), var(--fitness-surface) 73%);
+  text-align: center;
+}
+
+.fitness-session-result__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border: 1px solid rgb(198 250 73 / 33%);
+  border-radius: 1rem;
+  background: var(--fitness-accent-soft);
+  color: var(--fitness-accent);
+}
+
+.fitness-session-result__icon svg {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+.fitness-session-result .fitness-button,
+.fitness-session-stats {
+  inline-size: 100%;
+  margin-block-start: 0.25rem;
+}
+
+.fitness-session-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.fitness-session-stats > div {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.75rem 0.35rem;
+  border: 1px solid var(--fitness-line);
+  border-radius: 0.75rem;
+  background: var(--fitness-bar);
+}
+
+.fitness-session-stats dd {
+  color: var(--fitness-accent);
+  font-size: 2rem;
+}
+
+@media (hover: hover) {
+  .fitness-button:hover:not(:disabled),
+  .fitness-filter:hover,
+  .fitness-stepper__button:hover:not(:disabled),
+  .fitness-exercise-row:hover:not([aria-disabled="true"]) {
+    border-color: var(--fitness-accent);
+  }
+
+  .fitness-button--primary:hover:not(:disabled) {
+    background: #d4ff73;
+  }
+
+  .fitness-back:hover,
+  .fitness-plan a:hover {
+    color: var(--fitness-accent);
+    text-decoration: underline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .fitness-catalog__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fitness-goals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fitness-catalog__list .fitness-exercise-row {
+    block-size: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fitness-screen :is(button, a) {
+    transition: none;
+  }
+
+  .fitness-button:active:not(:disabled),
+  .fitness-filter:active {
+    transform: none;
+  }
+}

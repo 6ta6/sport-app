@@ -1,58 +1,35 @@
-'use client'; // Клиентский компонент: использует хук useLanguage
+'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
+import FitnessIcon from '@/components/ui/FitnessIcon';
+import { FitnessPageTitle } from '@/components/ui/FitnessScreen';
 import { useLanguage } from '@/lib/LanguageContext';
+import type { WorkoutCategory } from '@/types';
 
-// Пропсы компонента.
-// Все три необязательные: для случая «категория не найдена» достаточно
-// передать только isNotFound, а для обычной страницы — ключ и счётчик.
-type Props = {
-  categoryLabelKey?: string; // ключ перевода категории, например 'categories.wrestlers'
-  workoutsCount?: number;    // количество тренировок в категории
-  isNotFound?: boolean;      // true, если категория не существует
-};
+type Props =
+  | { category: WorkoutCategory; workoutsCount: number }
+  | { category?: undefined; workoutsCount?: undefined };
 
-export default function CategoryHeader({ categoryLabelKey, workoutsCount, isNotFound }: Props) {
-  // Достаём функцию перевода из контекста языка
-  const { t } = useLanguage();
+export default function CategoryHeader({ category, workoutsCount }: Props) {
+  const { language, t } = useLanguage();
+  const plural = new Intl.PluralRules(language);
+  const number = new Intl.NumberFormat(language);
 
   return (
-    <>
-      {/* Кнопка «Назад» — возвращает к списку категорий.
-          Стрелку рисуем сами, а слово берём из переводов. */}
-      <Link
-        href="/workouts"
-        className="text-sm text-orange-400 transition-colors hover:text-orange-300"
-      >
-        ← {t('back')}
-      </Link>
-
-      {isNotFound ? (
-        // ═══ Категория не найдена ═══
-        <>
-          <h1 className="mt-4 text-3xl font-bold text-white">
-            {t('workouts.categoryNotFound')}
-          </h1>
-          {/* Пояснение теперь тоже берём из словаря переводов */}
-          <p className="mt-2 text-gray-400">
-            {t('workouts.categoryNotFoundDesc')}
-          </p>
-        </>
+    <div className="fitness-category-header">
+      <Link href="/workouts" className="fitness-back"><FitnessIcon name="back" />{t('back')}</Link>
+      {category ? (
+        <div className="fitness-category-hero" data-discipline={category}>
+          <Image src={`/images/categories/${category}.webp`} alt="" fill loading="eager" />
+          <div className="fitness-category-hero__copy">
+            <h1 className="fitness-page-title">{t(`categories.${category}`)}</h1>
+            <p>{number.format(workoutsCount)} {t(`workouts.count.${plural.select(workoutsCount)}`)}</p>
+          </div>
+        </div>
       ) : (
-        // ═══ Обычная страница категории ═══
-        <>
-          {/* Заголовок с названием категории.
-              Оператор ! говорит TypeScript: «я уверен, что categoryLabelKey
-              передан, если мы в этой ветке (не isNotFound)». */}
-          <h1 className="mt-4 text-3xl font-bold text-white">
-            {t(categoryLabelKey!)}
-          </h1>
-          {/* Счётчик тренировок */}
-          <p className="mt-2 text-gray-400">
-            {t('workouts.workoutsCount')}: {workoutsCount}
-          </p>
-        </>
+        <FitnessPageTitle title={t('workouts.categoryNotFound')} description={t('workouts.categoryNotFoundDesc')} />
       )}
-    </>
+    </div>
   );
 }

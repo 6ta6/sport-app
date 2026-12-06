@@ -1,0 +1,473 @@
+:root {
+  --fitness-bg: #101012;
+  --fitness-surface: #222226;
+  --fitness-surface-raised: #2a2a2f;
+  --fitness-bar: #161619;
+  --fitness-line: #333338;
+  --fitness-accent: #c6fa49;
+  --fitness-accent-soft: #252a1c;
+  --fitness-text: #f5f5f7;
+  --fitness-muted: #96969f;
+  --fitness-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --fitness-radius-sm: 1rem;
+  --fitness-gutter: clamp(1.125rem, 5.65vw, 2rem);
+  --fitness-tap: max(44px, 2.75rem);
+  --fitness-nav-height: 4.5rem;
+  --fitness-motion: 190ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.fitness-shell {
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--fitness-bg);
+  color: var(--fitness-text);
+  color-scheme: dark;
+  font-family: var(--fitness-font);
+}
+
+body {
+  background: var(--fitness-bg);
+}
+
+.fitness-shell__content {
+  padding-block-end: calc(var(--fitness-nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+}
+
+.fitness-container {
+  inline-size: min(100%, 38rem);
+  margin-inline: auto;
+  padding-inline: var(--fitness-gutter);
+}
+
+.fitness-header {
+  padding-block-start: env(safe-area-inset-top, 0px);
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+  border-block-end: 1px solid var(--fitness-line);
+}
+
+.fitness-header__inner,
+.fitness-wordmark {
+  display: flex;
+  align-items: center;
+}
+
+.fitness-header__inner {
+  justify-content: space-between;
+  min-block-size: 4.25rem;
+  gap: 1rem;
+}
+
+.fitness-wordmark {
+  gap: 0.7rem;
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 820;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.fitness-wordmark__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.125rem;
+  color: var(--fitness-accent);
+}
+
+.fitness-wordmark__mark svg {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.fitness-wordmark__secondary {
+  color: var(--fitness-muted);
+  font-weight: 640;
+}
+
+.fitness-locale {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-inline-size: var(--fitness-tap);
+  min-block-size: var(--fitness-tap);
+  padding-inline: 0.625rem;
+  border: 1px solid var(--fitness-line);
+  border-radius: 0.625rem;
+  background: var(--fitness-bar);
+  color: var(--fitness-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.fitness-locale svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--fitness-muted);
+}
+
+.fitness-locale,
+.fitness-card-link,
+.fitness-tabs__link {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--fitness-motion), border-color var(--fitness-motion),
+    color var(--fitness-motion), transform var(--fitness-motion);
+}
+
+.fitness-locale:focus-visible,
+.fitness-card-link:focus-visible,
+.fitness-tabs__link:focus-visible,
+.fitness-skip:focus-visible {
+  outline: 2px solid var(--fitness-accent);
+  outline-offset: 3px;
+}
+
+.fitness-skip {
+  position: absolute;
+  z-index: 60;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  inset-inline-start: var(--fitness-gutter);
+  padding: 0.75rem;
+  border-radius: var(--fitness-radius-sm);
+  background: var(--fitness-accent);
+  color: var(--fitness-bg);
+  font-weight: 650;
+  transform: translateY(calc(-200% - env(safe-area-inset-top, 0px)));
+}
+
+.fitness-skip:focus {
+  transform: none;
+}
+
+.fitness-hero {
+  padding-block: clamp(2.125rem, 10vw, 3.5rem) 2rem;
+}
+
+.fitness-hero__title {
+  color: var(--fitness-text);
+  font-size: clamp(1.75rem, 8.3vw, 3.5rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  overflow-wrap: anywhere;
+}
+
+.fitness-hero__title span {
+  display: block;
+}
+
+.fitness-hero__title-accent {
+  margin-block-start: 0.18rem;
+  color: var(--fitness-accent);
+  font-size: clamp(2.5rem, 14.1vw, 5.5rem);
+  font-weight: 780;
+  letter-spacing: -0.055em;
+}
+
+.fitness-hero__description {
+  max-inline-size: 31rem;
+  margin-block-start: 0.85rem;
+  color: var(--fitness-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.fitness-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-block-end: 0.875rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.fitness-section-title::after {
+  flex: 1;
+  block-size: 1px;
+  background: var(--fitness-line);
+  content: "";
+}
+
+.fitness-card-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.fitness-card-list__wide {
+  grid-column: span 2;
+}
+
+.fitness-card-link {
+  --fitness-photo-position: center;
+  --fitness-photo-overlay: linear-gradient(180deg,
+    rgb(16 16 18 / 15%) 0%,
+    rgb(16 16 18 / 10%) 27%,
+    rgb(22 22 25 / 70%) 62%,
+    var(--fitness-surface) 86%);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  block-size: 100%;
+  min-block-size: max(var(--fitness-tap), 11rem);
+  padding: 6rem 0.75rem 0.875rem 0.875rem;
+  border: 1px solid var(--fitness-line);
+  border-radius: var(--fitness-radius-sm);
+  background-color: var(--fitness-surface);
+  color: var(--fitness-text);
+}
+
+.fitness-card-link[data-discipline="wrestlers"] {
+  --fitness-photo-position: 64% 48%;
+  --fitness-photo-overlay: linear-gradient(90deg,
+    var(--fitness-surface) 0%,
+    rgb(34 34 38 / 97%) 22%,
+    rgb(34 34 38 / 68%) 44%,
+    rgb(16 16 18 / 10%) 76%),
+    linear-gradient(0deg, rgb(16 16 18 / 48%), transparent 58%);
+  align-items: center;
+  min-block-size: 9.625rem;
+  padding: 1.125rem max(43%, 8.25rem) 1.125rem 1.125rem;
+}
+
+.fitness-card-link[data-discipline="crossfit"] {
+  --fitness-photo-position: 48% 45%;
+}
+
+.fitness-card-link[data-discipline="martial-arts"] {
+  --fitness-photo-position: 53% 42%;
+}
+
+.fitness-card-link__media {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.fitness-card-link__media::after {
+  position: absolute;
+  inset: 0;
+  background: var(--fitness-photo-overlay);
+  content: "";
+}
+
+.fitness-card-link__photo {
+  object-fit: cover;
+  object-position: var(--fitness-photo-position);
+  transition: transform var(--fitness-motion);
+}
+
+.fitness-card-link__copy {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.fitness-card-link__title {
+  font-size: clamp(1rem, 4.5vw, 1.1875rem);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.22;
+}
+
+[data-discipline="wrestlers"] .fitness-card-link__title {
+  font-size: clamp(1.5rem, 7.25vw, 2.125rem);
+}
+
+.fitness-card-link__detail {
+  color: var(--fitness-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-card-link__chevron {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-end: 0.7rem;
+  inline-size: 1.0625rem;
+  block-size: 1.0625rem;
+  color: var(--fitness-accent);
+  filter: drop-shadow(0 1px 2px var(--fitness-bg));
+}
+
+.fitness-tabs {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+  border-block-start: 1px solid var(--fitness-line);
+  background: linear-gradient(175deg, var(--fitness-bar), var(--fitness-bg) 145%);
+  color: var(--fitness-muted);
+  font-family: var(--fitness-font);
+}
+
+.fitness-tabs__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  max-inline-size: 38rem;
+  min-block-size: var(--fitness-nav-height);
+  margin-inline: auto;
+  padding: 0.3125rem 0.25rem;
+}
+
+.fitness-tabs__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  block-size: 100%;
+  min-block-size: var(--fitness-tap);
+  padding: 0.25rem 0.125rem;
+  border-radius: 0.625rem;
+  text-align: center;
+}
+
+.fitness-tabs__link:focus-visible {
+  outline-offset: -3px;
+}
+
+.fitness-tabs__icon {
+  display: grid;
+  place-items: center;
+  min-block-size: 1.375rem;
+}
+
+.fitness-tabs__icon svg {
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+}
+
+.fitness-tabs__label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.fitness-tabs__link[aria-current="page"] {
+  background: linear-gradient(180deg, rgb(198 250 73 / 8%), transparent);
+  color: var(--fitness-accent);
+}
+
+.fitness-tabs__link[aria-current="page"]::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(50% - 0.625rem);
+  inline-size: 1.25rem;
+  block-size: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
+}
+
+@media (hover: hover) {
+  .fitness-locale:hover,
+  .fitness-card-link:hover {
+    border-color: var(--fitness-muted);
+    background: var(--fitness-surface-raised);
+  }
+
+  .fitness-tabs__link:hover:not([aria-current]) {
+    color: var(--fitness-text);
+  }
+
+  .fitness-card-link:hover .fitness-card-link__photo {
+    transform: scale(1.025);
+  }
+}
+
+.fitness-locale:active,
+.fitness-tabs__link:active {
+  transform: scale(0.97);
+}
+
+.fitness-card-link:active {
+  transform: scale(0.99);
+}
+
+@media (min-width: 48rem) {
+  .fitness-container {
+    inline-size: min(100%, 56rem);
+  }
+
+  .fitness-card-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 47.99rem) and (max-height: 46rem) {
+  .fitness-hero {
+    padding-block: 1.65rem 1.4rem;
+  }
+
+  .fitness-hero__description {
+    margin-block-start: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .fitness-card-link {
+    min-block-size: max(var(--fitness-tap), 9rem);
+    padding-block-start: 4.75rem;
+  }
+
+  .fitness-card-link[data-discipline="wrestlers"] {
+    min-block-size: 7.5rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .fitness-card-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fitness-card-list__wide {
+    grid-column: auto;
+  }
+
+  .fitness-card-link,
+  .fitness-card-link[data-discipline="wrestlers"] {
+    align-items: center;
+    min-block-size: 6.75rem;
+    padding: 0.875rem 43% 0.875rem 0.875rem;
+  }
+
+  .fitness-card-link:is([data-discipline="crossfit"], [data-discipline="martial-arts"]) {
+    --fitness-photo-overlay: linear-gradient(90deg,
+      var(--fitness-surface) 5%, rgb(34 34 38 / 92%) 33%, rgb(16 16 18 / 14%) 82%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fitness-locale,
+  .fitness-card-link,
+  .fitness-tabs__link,
+  .fitness-card-link__photo {
+    transition: none;
+  }
+
+  .fitness-locale:active,
+  .fitness-card-link:active,
+  .fitness-tabs__link:active,
+  .fitness-card-link:hover .fitness-card-link__photo {
+    transform: none;
+  }
+}
