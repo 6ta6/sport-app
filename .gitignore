@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Sport-App Codex profile and Apple signing material
+/.codex-local/
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

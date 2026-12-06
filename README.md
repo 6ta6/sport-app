@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sport-App
 
-## Getting Started
+Каталог упражнений, конструктор и пошаговое прохождение тренировок. Каталоги RU/EN поставляются вместе с приложением, а активная тренировка и прогресс хранятся локально. Видео YouTube требует подключения к сети.
 
-First, run the development server:
+## Веб-разработка
+
+Установите зависимости из lockfile и запустите сервер разработки. Проверенное окружение использует Node.js 22.23.2 и npm 12.0.2.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Проверки и сборка
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm exec -- tsc --noEmit --incremental false
+npm run build
+```
 
-## Learn More
+Релизная веб-сборка находится в `out/`. Для предпросмотра используйте статический HTTP-сервер с разрешением путей к HTML-страницам. `npm start` в текущем `package.json` вызывает `next start`, который несовместим с `output: 'export'`.
 
-To learn more about Next.js, take a look at the following resources:
+## Документация проекта
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Сборка и выпуск iOS на Mac клиента](docs/ios-release.md)
+- [Локальные Skills и изоляция Codex](docs/codex.md)
+- [Правила для изменений проекта](AGENTS.md)
